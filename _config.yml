@@ -1,1 +1,17 @@
-theme: jekyll-theme-tactile
+title: Jordan Wi11iamson
+description: Software Engineer & Technology Leader
+url: "https://jordan.wi11iamson.com"
+baseurl: ""
+
+# Disable Jekyll theme — we're using custom HTML/CSS
+theme: null
+
+# Don't process these files with Jekyll
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor/
+
+# Google Analytics — replace with your actual GA4 Measurement ID
+google_analytics: "G-XXXXXXXXXX"

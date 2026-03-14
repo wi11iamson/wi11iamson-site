@@ -1,37 +1,53 @@
-## Welcome to GitHub Pages
+# Jordan Wi11iamson — Personal Resume Site
 
-You can use the [editor on GitHub](https://github.com/wi11iamson/about-me/edit/main/README.md) to maintain and preview the content for your website in Markdown files.
+> Live at **[jordan.wi11iamson.com](https://jordan.wi11iamson.com)**
 
-Whenever you commit to this repository, GitHub Pages will run [Jekyll](https://jekyllrb.com/) to rebuild the pages in your site, from the content in your Markdown files.
+A custom static resume website built with vanilla HTML, CSS, and JavaScript, deployed via GitHub Pages.
 
-### Markdown
+## Pages
 
-Markdown is a lightweight and easy-to-use syntax for styling your writing. It includes conventions for
+| Page | File | Description |
+|------|------|-------------|
+| Home | `index.html` | Hero, stats, interactive career chat |
+| Experience | `experience.html` | Filterable career timeline |
+| Skills | `skills.html` | Animated skill bars + tech cloud |
+| Contact | `contact.html` | Contact form + links |
 
-```markdown
-Syntax highlighted code block
+## Features
 
-# Header 1
-## Header 2
-### Header 3
+- **Interactive Career Chat** — visitors can ask questions about experience, skills, location, and availability
+- **Animated Timeline** — filterable by IC / Leadership / Startup roles
+- **Skill Bar Animations** — bars animate in as they scroll into view
+- **Counter Animations** — stats count up on first view
+- **Google Analytics (GA4)** — page views and custom events tracked
 
-- Bulleted
-- List
+## Setup
 
-1. Numbered
-2. List
+### Google Analytics
 
-**Bold** and _Italic_ and `Code` text
+Replace `G-XXXXXXXXXX` with your actual **GA4 Measurement ID** in all four HTML files:
 
-[Link](url) and ![Image](src)
+```html
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+  gtag('config', 'G-XXXXXXXXXX');
+</script>
 ```
 
-For more details see [GitHub Flavored Markdown](https://guides.github.com/features/mastering-markdown/).
+Get your Measurement ID from [Google Analytics](https://analytics.google.com) → Admin → Data Streams → Web → Measurement ID.
 
-### Jekyll Themes
+### Contact Form
 
-Your Pages site will use the layout and styles from the Jekyll theme you have selected in your [repository settings](https://github.com/wi11iamson/about-me/settings/pages). The name of this theme is saved in the Jekyll `_config.yml` configuration file.
+The contact form uses [Formspree](https://formspree.io). Replace the form `action` in `contact.html`:
 
-### Support or Contact
+```html
+<form action="https://formspree.io/f/YOUR_FORM_ID" ...>
+```
 
-Having trouble with Pages? Check out our [documentation](https://docs.github.com/categories/github-pages-basics/) or [contact support](https://support.github.com/contact) and we’ll help you sort it out.
+### Updating Resume PDF
+
+Drop your PDF at `assets/jordan-wi11iamson-resume.pdf` to enable the download link on the Contact page.
+
+## Deployment
+
+Pushes to `main` are auto-deployed by GitHub Pages. The CNAME is already set to `jordan.wi11iamson.com`.
