@@ -1,0 +1,10 @@
+# Grounding card (wi11iamson Constitution, "The grounding card"). One per repo.
+purpose: "Jordan's personal resume site at jordan.wi11iamson.com, built by GitHub Pages with Jekyll."
+owner: jordan
+data_class: public
+dhm: "n/a"  # personal
+evals: "n/a, a static personal site with no code to test"
+price_vs_run_cost: "n/a, personal"
+one_way_doors: [send, spend, publish, delete, merge-main, contact-people, access-change, sign, client-data]
+feedback_channel: "Jordan's edits"
+loop: "Jordan's edits; keeps his public profile current"
