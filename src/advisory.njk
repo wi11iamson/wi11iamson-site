@@ -8,17 +8,21 @@ headLead: A done-with-you pilot on one part of your work, with your own data and
 closingTitle: Have one task in mind?
 closingText: Tell us what it is and who does it today. We'll come back with a few questions and a first step you can take this month.
 closingButton: Send us the task
+headScope:
+  - "Start-here assessment: 2 weeks"
+  - "Pilot: 8 weeks, one workflow"
+  - "Price agreed up front, after one short call"
 ---
 {% set headLabel %}<span class="w11-endorse w11-endorse--service">advisory by {% wm %}</span>{% endset %}
 {% include "partials/page-head.njk" %}
 
 <section class="w11-space w11-rule" aria-labelledby="covers-title">
  <div class="w11-wrap-wide">
-  <div class="w11-head-row w11-reveal"><p class="w11-label">What a pilot covers</p><h2 id="covers-title" class="w11-h2xl">The tools, the numbers and the first step.</h2></div>
+  <div class="w11-head-row w11-reveal"><p class="w11-label">What a pilot covers</p><h2 id="covers-title" class="w11-h2xl">Your work, the real costs, a clear decision.</h2></div>
   <ol class="w11-pillars w11-reveal">
-   <li>{% glyph "gear" %}<h3>Get the most out of your tools</h3><p>We look at what you already pay for and what it can already do for this work.</p></li>
-   <li>{% glyph "bars" %}<h3>Understand the economics</h3><p>Time saved, running costs and the upkeep, written down for you before you commit.</p></li>
-   <li>{% glyph "pin" %}<h3>Find the best places to start</h3><p>We pick the first task together: the one that helps soonest with the least risk.</p></li>
+   <li>{% glyph "gear" %}<h3>Built on your real workflow</h3><p>Set up in the systems your team already uses, around the steps they already follow.</p></li>
+   <li>{% glyph "bars" %}<h3>The cost and upkeep math, in writing</h3><p>Running costs, time saved and who looks after it, written down for you before you commit.</p></li>
+   <li>{% glyph "check" %}<h3>A clear keep-or-stop scorecard</h3><p>What it has to do well, agreed at the start, so the decision at the end is plain.</p></li>
   </ol>
  </div>
 </section>
@@ -46,7 +50,7 @@ closingButton: Send us the task
  </div>
 </section>
 
-<section class="w11-space" aria-labelledby="example-title">
+<section class="w11-space" id="example" aria-labelledby="example-title">
  <div class="w11-wrap-wide w11-split-xl w11-reveal">
   <div>
    <p class="w11-label">What it looks like</p>
@@ -74,5 +78,8 @@ closingButton: Send us the task
   </ul>
  </div>
 </section>
+
+{% set crossText = "Want your team to try it first?" %}{% set crossHref = "/workshops/" %}{% set crossLink = "See workshops" %}
+{% include "partials/crosslink.njk" %}
 
 {% include "partials/closing.njk" %}
