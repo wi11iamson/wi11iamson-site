@@ -1,5 +1,5 @@
 // Checks the built site against what the privacy notice and the footer promise.
-//  footer     every page has the Legal footer links (privacy, terms, accessibility)
+//  footer     every page has one footer with one set of links (site and legal), and no large wordmark
 //  review     legal drafts and "To confirm" notes: a warning before launch, a failure once launched
 //  requests   no page or stylesheet loads a script, stylesheet, font, image or frame from another site,
 //             or opens a connection to one (preconnect, dns-prefetch)
@@ -19,6 +19,7 @@ import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const LEGAL = ["/privacy/", "/terms/", "/accessibility/"];
+const SITE_LINKS = ["/advisory/", "/workshops/", "/about/", "/contact/"];
 const STORAGE = /\b(document\.cookie|localStorage|sessionStorage|indexedDB|sendBeacon)\b/;
 const RETIRED = /\bscary\b/i;
 // form services: Jordan's word (Dec 21) was that we don't need one, so naming or calling one fails
@@ -57,10 +58,18 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
     const name = relative(root, file);
     const is404 = /404/.test(name);
 
-    // footer
-    const legalNav = (html.match(/<nav[^>]*aria-label="Legal"[^>]*>([\s\S]*?)<\/nav>/) || [])[1];
-    if (!legalNav) fails.push(`${name}: footer has no Legal links`);
-    else for (const p of LEGAL) if (!legalNav.includes(`href="${p}"`) && !legalNav.includes(`${p.slice(1)}index.html"`)) fails.push(`${name}: footer is missing a link to ${p}`);
+    // footer: one footer, one set of links (site and legal together), and only the small inline wordmark.
+    // Jordan (Dec 21): "the wi11iamson is way too big", "we shouldn't have what looks like 2 footers",
+    // "it should all just be one footer".
+    const footers = html.match(/<footer\b[\s\S]*?<\/footer>/g) || [];
+    if (footers.length !== 1) fails.push(`${name}: ${footers.length} footers, expected 1`);
+    const footer = footers[0] || "";
+    const navs = footer.match(/<nav\b[\s\S]*?<\/nav>/g) || [];
+    if (navs.length !== 1) fails.push(`${name}: footer has ${navs.length} sets of links, expected 1`);
+    for (const p of [...SITE_LINKS, ...LEGAL]) if (!(navs[0] || "").includes(`href="${p}"`) && !(navs[0] || "").includes(`${p.slice(1)}index.html"`)) fails.push(`${name}: footer is missing a link to ${p}`);
+    if (/w11-footer-mark|w11-footer-xl/.test(footer)) fails.push(`${name}: footer has the large wordmark block`);
+    const marks = footer.match(/class="w11-wordmark[^"]*"/g) || [];
+    if (marks.some((m) => !/w11-inline/.test(m))) fails.push(`${name}: footer wordmark isn't the small inline one`);
 
     // review
     if (/data-legal-review="draft"/.test(html)) drafts++;

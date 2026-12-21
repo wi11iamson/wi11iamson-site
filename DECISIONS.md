@@ -99,3 +99,9 @@ Jordan: "for #3, let's add the llms.txt and make sure we account for that as par
 
 ### Form on hold until hosting (Dec 21)
 Jordan: "none yet. leave it as the email option, and we'll address this when we get hosting setup. make note of it in the backlog". He has no Azure or Google Cloud yet; Cloudflare (free, likely moves DNS), Namecheap hosting (about $56 a year, PHP) and Google Apps Script (free, personal Gmail, 100 a day) were the other options. The live site keeps the email link: `contactEndpoint` stays empty, so the form never renders. The receiver code and its tests stay in `services/contact` for when hosting is picked. The privacy notice now describes only email while there's no form, and the check fails if the notice describes a form the site doesn't have, or a live form without naming its host (`contactFormHost`).
+
+## One footer (Dec 21, 2026)
+Jordan, on the live footer: "the wi11iamson is way too big. and we shouldn't have what looks like 2 footers. the two sets of links is clunky. it should all just be one footer. since the actual footer already has the small wi11iamson with the copyright, we probably can simplify the section above, and move some of the links down into the actual footer."
+
+1. **One band**: the line and "© 2026 wi11iamson · Minneapolis area · hello@" on columns 1 to 6, and one set of seven links (Advisory, Workshops, About, Contact, Privacy, Terms, Accessibility) from column 7. Under 1100px the links sit under the line from the same left edge. The large wordmark block is gone; the small inline wordmark in the copyright is the only one.
+2. **Check**: the build fails if a page has more or fewer than one footer, the footer has more than one set of links or misses any of the seven, carries the large wordmark block, or any wordmark that isn't the small inline one. Run against the footer that was live, it fails on every page.
