@@ -1,6 +1,7 @@
 // Checks the built site against what the privacy notice and the footer promise.
 //  footer     every page has one footer with one set of links (site and legal), and no large wordmark
-//  review     legal drafts: a warning before launch, a failure once launched; notes to confirm never ship
+//  review     pages pending legal review (front matter, internal): a warning before launch, a failure once
+//             launched; the page itself never shows its review status, and notes to confirm never ship
 //  dates      every date shows a real date (no "undefined")
 //  requests   no page or stylesheet loads a script, stylesheet, font, image or frame from another site,
 //             or opens a connection to one (preconnect, dns-prefetch)
@@ -52,7 +53,6 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
   const formPages = [];
   const ownHosts = new Set(site.contactEndpointHosts || []);
   const interests = env.RECEIVER_INTERESTS || receiverInterests();
-  let drafts = 0;
 
   for (const file of pages) {
     const html = readFileSync(file, "utf8");
@@ -74,7 +74,8 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
 
     // review: "Draft for legal review" may stand; open notes to ourselves may not reach the site
     // (Jordan, Dec 21: "there are some "to be confirmed" sections. Lets remove that language.")
-    if (/data-legal-review="draft"/.test(html)) drafts++;
+    // the review status is internal (Jordan, Dec 21): the page never says draft
+    if (/draft for legal review|pending (legal )?review|data-legal-review/i.test(text(html)) || /data-legal-review/.test(html)) fails.push(`${name}: shows its legal review status; keep that internal (LEGAL-REVIEW.md)`);
     const note = text(html).match(/\bto (be )?confirm(ed)?\b|\bTBC\b|\bTBD\b|data-confirm/i) || html.match(/data-confirm/);
     if (note) fails.push(`${name}: has a note to confirm ("${note[0]}"); take it out before it goes live`);
     // dates: a "Last updated" line must show a real date (Jordan caught "undefined" on the live pages, Dec 21)
@@ -215,8 +216,9 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
   }
 
   // review
+  const drafts = (opts.draftPages || []).length;
   if (drafts) {
-    const msg = `${drafts} legal page(s) marked draft: have them reviewed before launch`;
+    const msg = `${drafts} legal page(s) still pending legal review (${opts.draftPages.join(", ")}); see LEGAL-REVIEW.md`;
     (site.launched ? fails : warns).push(msg);
   }
   return { fails, warns, pages: pages.length };
@@ -231,7 +233,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const products = JSON.parse(readFileSync(new URL("../src/_data/products.json", import.meta.url)));
     if (!site.showProducts) hiddenNames = products.map((p) => p.name || p.title || "").filter(Boolean);
   } catch { /* no product list */ }
-  const { fails, warns, pages } = checkBuilt(root, site, process.env, { hiddenNames });
+  // legal pages still marked review: draft in their front matter (internal; never shown on the page)
+  const srcDir = new URL("../src/", import.meta.url);
+  const draftPages = readdirSync(srcDir).filter((f) => f.endsWith(".njk") && /^review:\s*draft\s*$/m.test(readFileSync(new URL(f, srcDir), "utf8")));
+  const { fails, warns, pages } = checkBuilt(root, site, process.env, { hiddenNames, draftPages });
   for (const w of warns) console.log(`warn  ${w}`);
   for (const f of fails) console.log(`FAIL  ${f}`);
   console.log(`legal and privacy: ${pages} pages checked, ${fails.length} failures, ${warns.length} warnings`);

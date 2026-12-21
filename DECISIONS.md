@@ -112,3 +112,6 @@ Jordan, on the live legal pages: "all the pages have a last updated date of unde
 1. **Dates**: YAML reads `updated: 2026-12-21` as a date, which the old filter didn't handle. `longDate` and `isoDate` now take either kind and stop the build on anything else.
 2. **No notes to confirm on the site**: the four "To confirm" notes are gone; "Draft for legal review" stays. The four open points (the business's legal name, the courts for disputes, how long messages are kept, and whether AI tools help with replies) are for the lawyer's review, not the live pages.
 3. **Checks**: the build fails on any "to confirm", "TBC" or "TBD" note, any date that isn't a real date, and any page showing "undefined", "NaN" or "[object Object]". Run against the live pages, they fail on all three legal pages.
+
+## Review status internal (Dec 21, 2026)
+Jordan: "can we also remove the public "draft for legal review" label and make an internal note that these are still pending review? i dont think thats a huge risk. we dont have paying clients yet." The label is gone from the pages. LEGAL-REVIEW.md holds the status and the four open points; `review: draft` stays in each page's front matter. The check warns before launch, fails at launch, and fails if a page ever shows its review status.

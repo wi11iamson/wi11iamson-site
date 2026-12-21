@@ -2,7 +2,8 @@
 layout: layouts/base.njk
 ---
 {# A plain reading page for the footer's legal pages. Front matter: headTitle, headLead,
-   updated (YYYY-MM-DD), review ("draft" until a lawyer has read it, then "reviewed"),
+   updated (YYYY-MM-DD), review ("draft" until a lawyer has read it, then "reviewed"; internal only,
+   never shown on the page: Jordan, Dec 21, see LEGAL-REVIEW.md),
    sections (id and title of each h2, for the list on the left). #}
 <section class="w11-hero-editorial w11-page-head-xl w11-legal-head">
  <div class="w11-wrap-wide w11-grid-12">
@@ -18,7 +19,6 @@ layout: layouts/base.njk
 <section class="w11-space w11-rule" aria-label="{{ headLabel }}">
  <div class="w11-wrap-wide w11-split-xl">
   <div class="w11-legal-aside">
-   {% if review == "draft" %}<p class="w11-legal-draft" data-legal-review="draft"><span class="w11-legal-draft-dot" aria-hidden="true"></span>Draft for legal review</p>{% else %}<span data-legal-review="{{ review }}" hidden></span>{% endif %}
    {% if sections %}<nav class="w11-legal-toc" aria-label="On this page">
     <p class="w11-label">On this page</p>
     <ol>{% for s in sections %}<li><a href="#{{ s.id }}">{{ s.title }}</a></li>{% endfor %}</ol>

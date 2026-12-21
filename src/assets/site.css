@@ -255,9 +255,6 @@ html:not(.w11-js) .w11-finder-controls:not(.is-ready){display:none}
 .w11 .w11-legal-date{margin:var(--space-4) 0 0;font-size:var(--font-size-small);color:var(--semantic-text-muted)}
 .w11-legal-aside{align-self:start}
 @media(min-width:821px){.w11-legal-aside{position:sticky;top:var(--space-8)}}
-.w11 .w11-legal-draft{display:inline-flex;align-items:center;gap:var(--space-2);margin:0 0 var(--space-8);padding:var(--space-1) var(--space-3);
-  border:1px solid var(--color-wi11-blue-300,var(--color-wi11-blue-500));border-radius:var(--radius-pill);font-size:var(--font-size-small);color:var(--color-wi11-blue-700)}
-.w11-legal-draft-dot{width:var(--dot-light);height:var(--dot-light);border-radius:50%;background:var(--dot-on)}
 .w11-legal-toc ol{list-style:none;margin:0;padding:0;display:grid;gap:0;font-size:var(--font-size-small)}
 .w11-legal-toc a{display:inline-flex;align-items:center;min-height:36px;color:var(--semantic-text-muted);text-decoration:none}
 .w11-legal-toc a:hover{color:var(--semantic-text-link)}

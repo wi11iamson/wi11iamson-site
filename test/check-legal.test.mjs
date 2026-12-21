@@ -55,11 +55,15 @@ test("footer: two sets of links fail", () => assert.ok(has(withFooter(footer.rep
 test("footer: the large wordmark block fails", () => assert.ok(has(withFooter(footer.replace("<footer>", '<footer><a class="w11-footer-mark"><span class="w11-wordmark">wi11iamson</span></a>')), /large wordmark/)));
 test("footer: a wordmark that isn't the small inline one fails", () => assert.ok(has(withFooter(footer.replace("w11-wordmark w11-inline", "w11-wordmark")), /isn't the small inline one/)));
 test("footer: two footers fail", () => assert.ok(has(withFooter(footer + footer), /2 footers/)));
-test("review: drafts warn before launch and fail after", () => {
-  const page = { "terms/index.html": '<p data-legal-review="draft">Draft</p>' };
-  const before = fails(page);
-  assert.equal(before.fails.length, 0); assert.ok(before.warns.some((w) => /1 legal page/.test(w)));
-  assert.ok(has(fails(page, { site: { launched: true } }), /marked draft/));
+test("review: pages pending review warn before launch and fail after", () => {
+  const before = fails({}, { check: { draftPages: ["terms.njk"] } });
+  assert.equal(before.fails.length, 0); assert.ok(before.warns.some((w) => /pending legal review/.test(w)));
+  assert.ok(has(fails({}, { site: { launched: true }, check: { draftPages: ["terms.njk"] } }), /pending legal review/));
+});
+// Jordan (Dec 21): "remove the public "draft for legal review" label and make an internal note"
+test("review: a page that shows its review status fails", () => {
+  assert.ok(has(fails({ "terms/index.html": "<p>Draft for legal review</p>" }), /keep that internal/));
+  assert.ok(has(fails({ "terms/index.html": '<span data-legal-review="draft" hidden></span>' }), /keep that internal/));
 });
 // Jordan (Dec 21): "there are some "to be confirmed" sections. Lets remove that language."
 test("review: a note to confirm fails, even before launch", () => {
