@@ -154,7 +154,14 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
     const notice = text(readFileSync(privacyFile, "utf8"));
     const service = notice.match(FORM_SERVICES);
     if (service) fails.push(`privacy notice names a form service (${service[0]}), but the site uses none`);
-    if (!/our own/i.test(notice) || !/keeps? nothing|stores? nothing/i.test(notice)) fails.push("privacy notice doesn't say the form goes through our own service, which keeps nothing");
+    if (formPages.length) {
+      if (!/our own/i.test(notice) || !/keeps? nothing|stores? nothing/i.test(notice)) fails.push("privacy notice doesn't say the form goes through our own service, which keeps nothing");
+      // a live form (not a preview) needs its host named in the notice
+      if (env.CONTACT_FORM_PREVIEW !== "1" && !(site.contactFormHost && notice.includes(site.contactFormHost))) fails.push("privacy notice doesn't name who runs the form service (set contactFormHost in site.json)");
+    } else if (/contact form|form service/i.test(notice.replace(/We don't use a form service from another company\./, ""))) {
+      // the notice must match the site: no form on the page, no form in the notice
+      fails.push("privacy notice describes a contact form, but the site has none");
+    }
   }
   for (const file of files.filter((f) => /\.(html|js)$/.test(f))) {
     const m = readFileSync(file, "utf8").match(FORM_SERVICES_HOSTS);

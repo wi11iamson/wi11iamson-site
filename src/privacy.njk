@@ -30,7 +30,11 @@ sections:
 <p>The task finder on the home page runs in your browser. What you pick there is passed to the contact page in the page's address, and it reaches us only if you send it.</p>
 
 <h2 id="contact">When you write to us</h2>
+{%- if contactForm.on %}
 <p>If you use the contact form, we receive what you type: your name, your email address, your company if you add it, what you're after and your message. The form goes to our own small service, which emails it to us and keeps nothing: no copy, no database, and nothing you typed in its logs. If you email us directly, we receive your email as you send it.</p>
+{%- else %}
+<p>When you email us, we receive your email as you send it: your email address, your name if you include it, and your message.</p>
+{%- endif %}
 <p>Please leave out anything sensitive, such as health or financial details about a person. A short description of the task is all we need to start.</p>
 
 <h2 id="use">How we use it</h2>
@@ -40,7 +44,9 @@ sections:
 <h2 id="sharing">Who else handles it</h2>
 <p>A few service providers handle your message on our behalf, and only to deliver or store it:</p>
 <ul>
- <li>Microsoft Azure runs our form service and delivers its email to us.</li>
+{%- if contactForm.on and site.contactFormHost %}
+ <li>{{ site.contactFormHost }} runs our form service and delivers its email to us.</li>
+{%- endif %}
  <li>Our email provider stores the messages we send and receive.</li>
  <li>GitHub hosts the site, as described above.</li>
 </ul>

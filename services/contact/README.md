@@ -1,5 +1,7 @@
 # Contact receiver
 
+**On hold (Dec 21).** Jordan: "leave it as the email option, and we'll address this when we get hosting setup." No host is chosen yet (Azure, Google Cloud, Cloudflare and Namecheap hosting were weighed). The steps below are written for Azure; on another host only the mail sender (`acsSend`) and these steps change. Until `contactEndpoint` is set, the site shows the email link only.
+
 Receives the contact form on wi11iamson.ai and emails each note to hello@wi11iamson.ai, with a reply-to the visitor. It keeps nothing: no database, no files, and no form contents in its logs. No form service and no dependencies.
 
 ## What it checks

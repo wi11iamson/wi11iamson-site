@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { checkBuilt } from "../scripts/check-legal.mjs";
 
-const site = { url: "https://wi11iamson.ai", contactEmail: "hello@wi11iamson.ai", launched: false, contactEndpointHosts: ["forms.wi11iamson.ai"] };
+const site = { url: "https://wi11iamson.ai", contactEmail: "hello@wi11iamson.ai", launched: false, contactEndpointHosts: ["forms.wi11iamson.ai"], contactFormHost: "Example Cloud" };
 const footer = '<nav aria-label="Legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a></nav>';
 const goodForm = `<form id="contact-form" action="https://forms.wi11iamson.ai/contact" method="post">
 <label for="n">Name</label><input id="n" name="name" type="text" required>
@@ -22,7 +22,9 @@ const goodForm = `<form id="contact-form" action="https://forms.wi11iamson.ai/co
 function build(pages, js) {
   js = js || {};
   const dir = mkdtempSync(join(tmpdir(), "legal-"));
-  const all = { "index.html": "<p>Home</p>", "privacy/index.html": "<p>The form goes to our own small service, which emails it to us and keeps nothing.</p>", ...pages };
+  const hasForm = Object.values(pages).some((b) => /<form\b/.test(b));
+  const privacy = hasForm ? "<p>The form goes to our own small service, which emails it to us and keeps nothing. Example Cloud runs our form service.</p>" : "<p>When you email us, we receive your email.</p>";
+  const all = { "index.html": "<p>Home</p>", "privacy/index.html": privacy, ...pages };
   const listed = Object.keys(all).filter((p) => p.endsWith(".html") && !/^404|thanks/.test(p)).map((p) => `- [x](https://wi11iamson.ai/${p.replace(/index\.html$/, "")})`).join("\n");
   const llms = js && "llms.txt" in js ? js["llms.txt"] : `# wi11iamson\n\n> Summary.\n\nEmail hello@wi11iamson.ai.\n\n${listed}\n`;
   for (const [p, body] of Object.entries(all)) {
@@ -82,7 +84,10 @@ test("form: a preview form that can post without JavaScript fails", () => {
   assert.ok(has(fails({ "contact/index.html": previewForm.replace(" disabled>", ">") }, { env }), /button isn't disabled/));
 });
 test("privacy: a notice that names a form service fails", () => assert.ok(has(fails({ "privacy/index.html": "<p>Our own service keeps nothing. Messages go through Formspree.</p>" }), /names a form service/)));
-test("privacy: a notice that doesn't say the form keeps nothing fails", () => assert.ok(has(fails({ "privacy/index.html": "<p>We read your email.</p>" }), /keeps nothing/)));
+test("privacy: a notice that doesn't say the form keeps nothing fails", () => assert.ok(has(fails({ "contact/index.html": goodForm, "privacy/index.html": "<p>We read your email.</p>" }), /keeps nothing/)));
+// Dec 21: the form was put on hold until hosting exists; the notice must then not describe one
+test("privacy: a notice describing a contact form the site doesn't have fails", () => assert.ok(has(fails({ "privacy/index.html": "<p>If you use the contact form, our own service keeps nothing.</p>" }), /describes a contact form, but the site has none/)));
+test("privacy: email-only notice passes when there's no form", () => assert.deepEqual(fails({ "privacy/index.html": "<p>When you email us we receive it. We don't use a form service from another company.</p>" }).fails, []));
 // review finding: the requests rule read only HTML, so a web font imported in a stylesheet slipped through
 test("requests: a stylesheet importing a font from another site fails", () => {
   assert.ok(has(fails({}, { js: { "assets/site.css": "@import url('https://fonts.googleapis.com/css2?family=X');" } }), /site.css: loads https:\/\/fonts.googleapis.com/));
@@ -125,3 +130,4 @@ test("llms.txt: a link to a page that doesn't exist fails", () => assert.ok(has(
 test("llms.txt: a link off the site fails", () => assert.ok(has(llmsWith(okLlms + "- [X](https://example.com/)\n"), /links off the site/)));
 test("llms.txt: a public page it doesn't list fails", () => assert.ok(has(llmsWith(okLlms.replace("- [P](https://wi11iamson.ai/privacy/)\n", "")), /doesn't list privacy/)));
 test("llms.txt: no contact address fails", () => assert.ok(has(llmsWith(okLlms.replace("hello@wi11iamson.ai", "us")), /doesn't give hello@/)));
+test("privacy: a live form whose host the notice doesn't name fails", () => assert.ok(has(fails({ "contact/index.html": goodForm, "privacy/index.html": "<p>Our own service keeps nothing.</p>" }), /name who runs the form service/)));

@@ -13,5 +13,6 @@
   "contactEndpoint": "",
   "contactEndpointHosts": [
     "forms.wi11iamson.ai"
-  ]
+  ],
+  "contactFormHost": ""
 }
