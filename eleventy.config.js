@@ -38,6 +38,13 @@ export default function (eleventyConfig) {
     return words.length < 3 ? words.join(" ") : words.slice(0, -1).join(" ") + "\u00a0" + words[words.length - 1];
   });
 
+  // "2026-12-21" as "December 21, 2026", for the legal pages' "Last updated" line.
+  eleventyConfig.addFilter("longDate", (iso) => {
+    const [y, m, d] = String(iso).split("-").map(Number);
+    const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    return `${months[m - 1]} ${d}, ${y}`;
+  });
+
   // The wordmark, inline: lowercase, mono, only the two ones in wi11 blue.
   eleventyConfig.addShortcode("wm", () =>
     '<span class="w11-wordmark w11-inline"><span aria-hidden="true">wi<b>11</b>iamson</span><span class="w11-visually-hidden">williamson</span></span>');

@@ -10,18 +10,56 @@ headLead: The piece of work that takes more time than it should. You'll get a re
 ---
 {% include "partials/page-head.njk" %}
 
-<section class="w11-space w11-rule" aria-labelledby="email-title">
+<section class="w11-space w11-rule" aria-labelledby="{% if contactForm.on %}form-title{% else %}email-title{% endif %}">
  <div class="w11-wrap-wide w11-split-xl w11-reveal">
   <div>
-   <p class="w11-label">Email</p>
-   <h2 id="email-title" class="w11-visually-hidden">Send an email</h2>
    <div class="w11-contact-task" id="contact-task" hidden>
     <p class="w11-contact-task-line">Your task: <span id="contact-task-text"></span></p>
     <p class="w11-contact-task-line" id="contact-tool-line" hidden>Tool: <span id="contact-tool-text"></span></p>
    </div>
+{%- if contactForm.on %}
+   <p class="w11-label">Write to us</p>
+   <h2 id="form-title" class="w11-visually-hidden">Send us a note</h2>
+   <form class="w11-form" id="contact-form" action="{{ contactForm.endpoint }}" method="post"{% if contactForm.preview %} data-preview="true"{% endif %} novalidate>
+    <div class="w11-field">
+     <label for="cf-name">Your name</label>
+     <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120">
+    </div>
+    <div class="w11-field">
+     <label for="cf-email">Email</label>
+     <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200" aria-describedby="cf-email-hint">
+     <span class="w11-hint" id="cf-email-hint">We'll reply here.</span>
+    </div>
+    <div class="w11-field">
+     <label for="cf-company">Company <span class="w11-optional">(optional)</span></label>
+     <input id="cf-company" name="company" type="text" autocomplete="organization" maxlength="160">
+    </div>
+    <fieldset class="w11-field w11-choice">
+     <legend>What you're after</legend>
+     <label><input type="radio" name="interest" value="Advisory"> Advisory</label>
+     <label><input type="radio" name="interest" value="A workshop"> A workshop</label>
+     <label><input type="radio" name="interest" value="Products beta"> Products beta</label>
+     <label><input type="radio" name="interest" value="Not sure" checked> Not sure yet</label>
+    </fieldset>
+    <div class="w11-field">
+     <label for="cf-task">The task</label>
+     <textarea id="cf-task" name="message" rows="6" required maxlength="3000" aria-describedby="cf-task-hint"></textarea>
+     <span class="w11-hint" id="cf-task-hint">What it is, who does it today and where the information lives. A few sentences is plenty.</span>
+    </div>
+    <div class="w11-trap" aria-hidden="true"><label for="cf-gotcha">Leave this empty</label><input id="cf-gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off"></div>
+    <input type="hidden" name="_subject" value="wi11iamson.ai: one task">
+    <p class="w11-form-note" id="cf-note">We use what you send only to reply. It reaches us through our form provider, {{ contactForm.provider }}. See the <a href="/privacy/#contact">privacy notice</a>.</p>
+    <p class="w11-actions"><button type="submit" class="w11-btn w11-btn--primary" id="cf-send" aria-describedby="cf-note">Send</button></p>
+    <p class="w11-form-status" id="cf-status" role="status" aria-live="polite"></p>
+   </form>
+   <p class="w11-contact-alt">Prefer email? <a class="w11-address-sm" id="contact-mail" href="mailto:{{ site.contactEmail }}?subject=One%20task">{{ site.contactEmail }}</a></p>
+{%- else %}
+   <p class="w11-label">Email</p>
+   <h2 id="email-title" class="w11-visually-hidden">Send an email</h2>
    <p><a class="w11-address" id="contact-mail" href="mailto:{{ site.contactEmail }}?subject=One%20task">{{ site.contactEmail }}</a></p>
+{%- endif %}
    <p class="w11-copy-row" id="contact-copy-row" hidden><button type="button" class="w11-copy" id="contact-copy" data-address="{{ site.contactEmail }}">Copy address</button> <span class="w11-copy-status" id="contact-copy-status" role="status"></span></p>
-   <p class="w11-muted w11-small">Used only to reply to you.</p>
+   {% if not contactForm.on %}<p class="w11-muted w11-small">Used only to reply to you. See the <a href="/privacy/#contact">privacy notice</a>.</p>{% endif %}
   </div>
   <div>
    <h2 id="include-title" class="w11-label">It helps to include</h2>

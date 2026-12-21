@@ -1,0 +1,140 @@
+// Checks the built site against what the privacy notice and the footer promise.
+//  footer     every page has the Legal footer links (privacy, terms, accessibility)
+//  review     legal drafts and "To confirm" notes: a warning before launch, a failure once launched
+//  requests   no page loads a script, stylesheet, font, image or frame from another site
+//  storage    no script sets cookies or uses browser storage or beacons
+//  form       the contact form posts only to the configured provider, every field has a label,
+//             the spam trap is hidden from people, the privacy link and the email fallback are there,
+//             and a preview form never ships in a real build
+//  privacy    the privacy notice names the form provider while the form is on
+//  words      no page uses the word the brand rules retire
+// Usage: node scripts/check-legal.mjs _site   (exit 1 on any failure)
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const LEGAL = ["/privacy/", "/terms/", "/accessibility/"];
+const STORAGE = /\b(document\.cookie|localStorage|sessionStorage|indexedDB|sendBeacon)\b/;
+const RETIRED = /\bscary\b/i;
+
+function walk(d, out = []) {
+  for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p, out) : out.push(p); }
+  return out;
+}
+const text = (html) => html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ");
+const attr = (tag, name) => (tag.match(new RegExp(`\\s${name}="([^"]*)"`)) || [])[1];
+
+export function checkBuilt(root, site, env = {}) {
+  const fails = [], warns = [];
+  const files = walk(root);
+  const pages = files.filter((f) => f.endsWith(".html"));
+  const siteHost = new URL(site.url).host;
+  const cf = site.contactForm || {};
+  const allowed = new Set(cf.allowedHosts || []);
+  const formOn = Boolean(String(cf.endpoint || "").trim());
+  let drafts = 0, confirms = 0;
+
+  for (const file of pages) {
+    const html = readFileSync(file, "utf8");
+    const name = relative(root, file);
+    const is404 = /404/.test(name);
+
+    // footer
+    const legalNav = (html.match(/<nav[^>]*aria-label="Legal"[^>]*>([\s\S]*?)<\/nav>/) || [])[1];
+    if (!legalNav) fails.push(`${name}: footer has no Legal links`);
+    else for (const p of LEGAL) if (!legalNav.includes(`href="${p}"`) && !legalNav.includes(`${p.slice(1)}index.html"`)) fails.push(`${name}: footer is missing a link to ${p}`);
+
+    // review
+    if (/data-legal-review="draft"/.test(html)) drafts++;
+    confirms += (html.match(/data-confirm/g) || []).length;
+
+    // requests: anything the browser fetches by itself
+    for (const m of html.matchAll(/<(script|link|img|iframe|source|video|audio|embed|object)\b[^>]*>/g)) {
+      const tag = m[0];
+      if (m[1] === "link" && !/rel="(stylesheet|preload|icon|apple-touch-icon|modulepreload|manifest)"/.test(tag)) continue;
+      const url = attr(tag, "src") || attr(tag, "href") || attr(tag, "data") || "";
+      if (/^(https?:)?\/\//.test(url)) {
+        const host = new URL(url, site.url).host;
+        if (host !== siteHost) fails.push(`${name}: loads ${url} from another site`);
+      }
+    }
+    for (const m of html.matchAll(/url\((['"]?)(https?:)?\/\/[^)]+\)/g)) fails.push(`${name}: inline style loads ${m[0]}`);
+    for (const m of html.matchAll(/<script\b(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)) if (STORAGE.test(m[1])) fails.push(`${name}: inline script uses ${m[1].match(STORAGE)[0]}`);
+
+    // form
+    const forms = [...html.matchAll(/<form\b[^>]*>[\s\S]*?<\/form>/g)].map((m) => m[0]);
+    for (const form of forms) {
+      const open = form.match(/<form\b[^>]*>/)[0];
+      const action = attr(open, "action") || "";
+      const preview = /data-preview="true"/.test(open);
+      if (preview || action === "#preview") {
+        if (env.CONTACT_FORM_PREVIEW !== "1") fails.push(`${name}: a preview form (sends nothing) is in a real build`);
+      } else {
+        let host = "";
+        try { const u = new URL(action); host = u.protocol === "https:" ? u.host : ""; } catch { /* not absolute */ }
+        if (!host) fails.push(`${name}: form action ${action || "(none)"} isn't an https address`);
+        else if (!allowed.has(host)) fails.push(`${name}: form posts to ${host}, which isn't in contactForm.allowedHosts`);
+      }
+      if (!/method="post"/i.test(open)) fails.push(`${name}: form doesn't use method="post"`);
+      for (const f of form.matchAll(/<(input|textarea|select)\b[^>]*>/g)) {
+        const tag = f[0], type = attr(tag, "type") || "";
+        if (["hidden", "submit", "button"].includes(type)) continue;
+        const id = attr(tag, "id");
+        const wrapped = type === "radio" || type === "checkbox";
+        if (!wrapped && !(id && form.includes(`for="${id}"`))) fails.push(`${name}: form field ${attr(tag, "name") || tag} has no label`);
+      }
+      for (const [field, why] of [["name", "name"], ["email", "email"], ["message", "message"]]) {
+        const tag = (form.match(new RegExp(`<(?:input|textarea)\\b[^>]*name="${field}"[^>]*>`)) || [])[0];
+        if (!tag) fails.push(`${name}: form has no ${why} field`);
+        else if (!/\srequired\b/.test(tag)) fails.push(`${name}: form ${why} field isn't required`);
+      }
+      const email = (form.match(/<input\b[^>]*name="email"[^>]*>/) || [""])[0];
+      if (email && attr(email, "type") !== "email") fails.push(`${name}: form email field isn't type="email"`);
+      const trap = form.match(/<div[^>]*class="[^"]*w11-trap[^"]*"[^>]*>[\s\S]*?<\/div>/);
+      const trapInput = trap && (trap[0].match(/<input\b[^>]*name="_gotcha"[^>]*>/) || [])[0];
+      if (!trapInput) fails.push(`${name}: form has no hidden spam trap (_gotcha)`);
+      else {
+        if (!/aria-hidden="true"/.test(trap[0])) fails.push(`${name}: spam trap isn't hidden from screen readers`);
+        if (!/tabindex="-1"/.test(trapInput)) fails.push(`${name}: spam trap can be reached with the keyboard`);
+        if (!/autocomplete="off"/.test(trapInput)) fails.push(`${name}: spam trap can be filled by autofill`);
+      }
+      if (!/href="[^"]*privacy\/[^"]*"/.test(form)) fails.push(`${name}: form doesn't link to the privacy notice`);
+      if (!html.includes(`mailto:${site.contactEmail}`)) fails.push(`${name}: form page has no email fallback`);
+    }
+
+    // words
+    if (RETIRED.test(text(html))) fails.push(`${name}: uses a retired word ("${text(html).match(RETIRED)[0]}")`);
+  }
+
+  // storage in scripts
+  for (const file of files.filter((f) => f.endsWith(".js"))) {
+    const js = readFileSync(file, "utf8").replace(/^\s*\/\/.*$/gm, "");
+    if (STORAGE.test(js)) fails.push(`${relative(root, file)}: uses ${js.match(STORAGE)[0]}`);
+  }
+
+  // privacy notice names the form provider while the form is on
+  const privacyFile = pages.find((p) => /privacy[\\/]index\.html$/.test(p));
+  if (!privacyFile) fails.push("no privacy notice at /privacy/");
+  else if (formOn && !text(readFileSync(privacyFile, "utf8")).includes(cf.provider || "(provider)")) fails.push(`privacy notice doesn't name the form provider (${cf.provider})`);
+  if (formOn) {
+    const contact = pages.find((p) => /contact[\\/]index\.html$/.test(p));
+    if (contact && !/<form\b/.test(readFileSync(contact, "utf8"))) fails.push("contactForm.endpoint is set but the contact page has no form");
+  }
+
+  // review
+  if (drafts || confirms) {
+    const msg = `${drafts} legal page(s) marked draft, ${confirms} "To confirm" note(s): have them reviewed before launch`;
+    (site.launched ? fails : warns).push(msg);
+  }
+  return { fails, warns, pages: pages.length };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const root = resolve(process.argv[2] || "_site");
+  const site = JSON.parse(readFileSync(new URL("../src/_data/site.json", import.meta.url)));
+  const { fails, warns, pages } = checkBuilt(root, site, process.env);
+  for (const w of warns) console.log(`warn  ${w}`);
+  for (const f of fails) console.log(`FAIL  ${f}`);
+  console.log(`legal and privacy: ${pages} pages checked, ${fails.length} failures, ${warns.length} warnings`);
+  process.exit(fails.length ? 1 : 0);
+}

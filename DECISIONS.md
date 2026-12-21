@@ -63,3 +63,15 @@ Two-way door, from a teammate's review of the live site, weighed against the bra
 
 ## Dec 21: location on About
 Jordan (Dec 21): "A location would be useful. On the about us page, make it clear that were in the minneapolis area." His follow-up the same morning: "I think in the top "about" section would be a better spot. after the first paragraph, we could introduce wi11iamson and where we're based in a short paragraph." So the About page head now has a second short paragraph, "wi11iamson is an AI company based in the Minneapolis area." (page-head partial gains an optional headIntro). His words: "I don't need my name on the site." and "No promise on reply time right now." Neither is added.
+
+## Contact form and footer disclosures (Dec 21, 2026)
+
+Jordan (Dec 21): "our website does need a contact form. we also need to consider the default things that are typically on a company footer : privacy documents or other disclosures". Two-way door, on branch `legal/contact-form-footer`.
+
+1. **Formspree as the form provider.** Works on GitHub Pages with no server, free for 50 messages a month, a hidden spam trap instead of a puzzle, SOC 2 Type II and US hosting per a June 2026 comparison. Web3Forms (250 a month free, a public access key in the page) and Basin (paid sooner) were the alternatives. One setting, `contactForm.endpoint`, switches it; `allowedHosts` limits where the form may post.
+2. **The form stays off until Jordan signs up.** With no endpoint the Contact page is exactly the email link it was, so merging sends nothing anywhere. `npm run preview:form` draws the form for previews; it never sends, and the check fails if a preview form reaches a real build.
+3. **The email link stays** under the form, with Copy address, and the finder's task fills the form's message as well as the email.
+4. **Footer gains a legal row**: © year, wi11iamson, Minneapolis area, and Privacy, Terms, Accessibility. No cookie banner: the site sets no cookies.
+5. **Privacy notice, terms of use and accessibility statement as drafts for legal review.** Each says only what the site does today (checked by `scripts/check-legal.mjs`). Minnesota's privacy law exempts small businesses except for selling sensitive data (Minnesota AG); California's CalOPPA asks any site collecting personal details from Californians for a privacy policy, including how it treats Do Not Track. Four "To confirm" notes are Jordan's: the legal business name, the courts for disputes, how long messages are kept, and whether AI tools help sort or draft replies.
+6. **Drafts can't launch.** Legal pages marked draft and "To confirm" notes warn while the site is unlaunched (noindex) and fail the check once `launched` is true.
+7. **New checks, each with a test that shows it catching its mistake** (`test/check-legal.test.mjs`): footer links, nothing loaded from other sites, no cookies or browser storage, form posts only to allowed https hosts, every field labelled, required fields, a spam trap hidden from people, a privacy link and email fallback by the form, the privacy notice naming the form provider, and the retired word.

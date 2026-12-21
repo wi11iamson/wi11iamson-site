@@ -7,5 +7,15 @@
   "contactEmailConfirmed": true,
   "launched": false,
   "showProducts": false,
-  "year": 2026
+  "year": 2026,
+  "contactForm": {
+    "provider": "Formspree",
+    "providerUrl": "https://formspree.io",
+    "endpoint": "",
+    "allowedHosts": [
+      "formspree.io"
+    ]
+  },
+  "legalUpdated": "2026-12-21",
+  "location": "the Minneapolis area, Minnesota"
 }
