@@ -271,4 +271,4 @@ html:not(.w11-js) .w11-finder-controls:not(.is-ready){display:none}
 .w11-rl-sec li::marker{color:var(--dot-on)}
 .w11-rl-empty{padding:var(--space-12) 0;color:var(--semantic-text-muted)}
 .w11-rl-empty[hidden]{display:none}
-@media(max-width:820px){.w11-rl-meta{margin-bottom:var(--space-4)}}
+@media(max-width:820px){.w11-rl-meta,.w11-rl-body{grid-column:1 / -1}.w11-rl-meta{margin-bottom:var(--space-4)}}

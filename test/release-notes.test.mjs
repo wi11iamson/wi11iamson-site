@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { parse, validate, jargon, compareVersions, toProduct } from "../lib/release-notes.js";
+import { parse, validate, jargon, compareVersions, toProduct, missingVersions } from "../lib/release-notes.js";
 
 const GOOD = `# Parcel reports release notes
 
@@ -69,8 +69,26 @@ test("behind-the-scenes lines fail, business words pass", () => {
 });
 
 test("versions sort the semver way, pre-releases first", () => {
-  const vs = ["0.10.0", "0.9.1", "1.0.0-rc.1", "1.0.0", "0.9.0"].sort(compareVersions);
-  assert.deepEqual(vs, ["0.9.0", "0.9.1", "0.10.0", "1.0.0-rc.1", "1.0.0"]);
+  const vs = ["0.10.0", "0.9.1", "1.0.0-rc.10", "1.0.0", "1.0.0-rc.9", "1.0.0-beta", "0.9.0"].sort(compareVersions);
+  assert.deepEqual(vs, ["0.9.0", "0.9.1", "0.10.0", "1.0.0-beta", "1.0.0-rc.9", "1.0.0-rc.10", "1.0.0"]);
+});
+
+test("more build talk fails; business words, product names and link addresses pass", () => {
+  for (const l of ["Bumped dependencies.", "Fixed flaky tests.", "Updated the build pipeline.", "Deploy script now retries.",
+    "Upgraded npm packages.", "Cleaned up the codebase.", "Tests pass again."]) assert.ok(jargon(l).length, l);
+  for (const l of ["Targets for H1 2027 and K12 schools.", "We commit to a reply.", "Works with Node.js.",
+    "Workshop and assessment merged into one offer.", "Your sales pipeline at a glance.",
+    "See [the guide](https://example.com/guide.html)."]) assert.deepEqual(jargon(l), [], l);
+});
+
+test("a renamed heading hides a released version", () => {
+  const renamed = GOOD.replace("## 1.1.0 - 2026-12-20", "## 1.2.0 - 2026-12-20");
+  assert.deepEqual(missingVersions(GOOD, renamed), ["1.1.0"]);
+  assert.deepEqual(missingVersions(GOOD, GOOD), []);
+});
+
+test("old Mac line endings read the same", () => {
+  assert.deepEqual(validate(parse(GOOD.replace(/\n/g, "\r")), "1.1.0", TODAY), []);
 });
 
 test("same results as the monorepo reader on a broken file", () => {

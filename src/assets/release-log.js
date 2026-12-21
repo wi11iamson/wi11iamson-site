@@ -22,13 +22,24 @@
   var emptyEl = document.querySelector("[data-rl-empty]");
   var state = { product: "all", version: "all", kinds: [], q: "" };
 
+  var kindNames = kindBoxes.map(function (c) { return c.getAttribute("data-rl-kind"); });
+  // A hash with no "=" is a release's own anchor (its version link): keep the filters, show it.
+  function isAnchor() { return location.hash.length > 1 && location.hash.indexOf("=") === -1; }
   function readHash() {
+    if (isAnchor()) return false;
     var h = new URLSearchParams(location.hash.replace(/^#/, ""));
     state.product = h.get("product") || "all";
     state.version = h.get("version") || "all";
-    state.kinds = (h.get("kinds") || "").split(",").filter(Boolean);
+    state.kinds = (h.get("kinds") || "").split(",").filter(function (k) { return kindNames.indexOf(k) !== -1; });
     state.q = h.get("q") || "";
     if (!productBtns.some(function (b) { return b.getAttribute("data-rl-product") === state.product; })) state.product = "all";
+    return true;
+  }
+  function showAnchor() {
+    var el = isAnchor() && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!el || !el.hasAttribute("data-rl-entry")) return;
+    if (el.hidden) { state = { product: "all", version: "all", kinds: [], q: "" }; fillVersions(); apply(); }
+    if (el.scrollIntoView) el.scrollIntoView();
   }
   function writeHash() {
     var h = new URLSearchParams();
@@ -98,7 +109,9 @@
   });
   if (search) search.addEventListener("input", function () { state.q = search.value; apply(); writeHash(); });
   root.addEventListener("submit", function (ev) { ev.preventDefault(); });
-  window.addEventListener("hashchange", function () { readHash(); fillVersions(); apply(); });
+  window.addEventListener("hashchange", function () {
+    if (readHash()) { fillVersions(); apply(); } else showAnchor();
+  });
   root.hidden = false;
-  readHash(); fillVersions(); apply();
+  readHash(); fillVersions(); apply(); showAnchor();
 })();

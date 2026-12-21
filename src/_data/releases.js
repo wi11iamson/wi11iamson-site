@@ -5,7 +5,10 @@ import { parse, toProduct } from "../../lib/release-notes.js";
 export default function () {
   const root = new URL("../../", import.meta.url);
   const pkg = JSON.parse(readFileSync(new URL("package.json", root)));
-  const products = [toProduct("website", parse(readFileSync(new URL("RELEASE-NOTES.md", root), "utf8")), { current: pkg.version })];
+  const notes = new URL("RELEASE-NOTES.md", root);
+  // A missing file is reported by npm run check; the build itself carries on with an empty log.
+  const text = existsSync(notes) ? readFileSync(notes, "utf8") : "# wi11iamson.ai release notes\n";
+  const products = [toProduct("website", parse(text), { current: pkg.version })];
   const dir = new URL("releases/", root);
   if (existsSync(dir)) for (const f of readdirSync(dir).filter((f) => f.endsWith(".md") && f !== "README.md").sort()) {
     products.push(toProduct(f.replace(/\.md$/, ""), parse(readFileSync(new URL(f, dir), "utf8"))));

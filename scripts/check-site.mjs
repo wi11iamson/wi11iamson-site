@@ -46,6 +46,7 @@ for (const page of pages) {
 
 const site = JSON.parse(readFileSync(new URL("../src/_data/site.json", import.meta.url)));
 if (!site.contactEmailConfirmed) fails.push(`contact email ${site.contactEmail} isn't confirmed yet (src/_data/site.json): confirm it before deploying`);
+if (!site.releaseLogLive && existsSync(join(root, "releases"))) fails.push("the release log page was built, but releaseLogLive is false (src/_data/site.json): it goes live only on Jordan's yes");
 if (!site.launched) warns.push("site.launched is false: every page carries a noindex tag");
 
 for (const w of warns) console.log(`warn  ${w}`);
