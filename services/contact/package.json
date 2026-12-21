@@ -1,0 +1,10 @@
+{
+  "name": "wi11iamson-contact-receiver",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Receives the wi11iamson.ai contact form and emails it to hello@. Keeps nothing.",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": { "start": "node server.mjs", "test": "node --test test/*.test.mjs" },
+  "engines": { "node": ">=20" }
+}

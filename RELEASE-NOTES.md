@@ -5,6 +5,13 @@ What changed on the wi11iamson website, written for the people who visit it.
 
 ## Unreleased
 
+### New
+- Privacy, Terms and Accessibility pages, linked from the bottom of every page.
+- A plain summary of the site that AI assistants can read, so they describe us accurately.
+
+### Improved
+- One simpler footer, with all of the site's links in one place.
+
 ## 0.1.0 - 2026-12-21
 The first wi11iamson website, at wi11iamson.ai.
 

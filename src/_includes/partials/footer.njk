@@ -1,12 +1,13 @@
-<footer class="w11-footer-xl">
- <div class="w11-wrap-wide">
-  <a href="/" class="w11-footer-mark" aria-label="williamson, with two ones, home"><span class="w11-wordmark" aria-hidden="true">wi<b>11</b>iamson</span></a>
-  <div class="w11-footer-row">
+{#- One footer: the line, the small wordmark with the copyright, and one set of links.
+    Jordan (Dec 21): "it should all just be one footer". scripts/check-legal.mjs keeps it that way. #}
+<footer class="w11-site-footer">
+ <div class="w11-wrap-wide w11-site-footer-row">
+  <div class="w11-site-footer-id">
    <p class="w11-footer-line">Small AI tools for the work you already do.</p>
-   <nav class="w11-footer-links" aria-label="Footer">
-    <a href="/advisory/">Advisory</a><a href="/workshops/">Workshops</a><a href="/about/">About</a><a href="/contact/">Contact</a>
-   </nav>
-   <span>© {{ site.year }} {% wm %}</span>
+   <p class="w11-footer-meta">© {{ site.year }} {% wm %} · Minneapolis area · <a href="mailto:{{ site.contactEmail }}">{{ site.contactEmail }}</a></p>
   </div>
+  <nav class="w11-footer-links" aria-label="Footer">
+   <a href="/advisory/">Advisory</a><a href="/workshops/">Workshops</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a>
+  </nav>
  </div>
 </footer>

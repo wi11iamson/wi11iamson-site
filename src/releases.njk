@@ -13,7 +13,7 @@ releaseLogScript: true
 <section class="w11-space w11-rule w11-rl" aria-labelledby="rl-title">
  <div class="w11-wrap-wide">
   <h2 id="rl-title" class="w11-visually-hidden">Releases</h2>
-  <form class="w11-rl-controls" data-rl-controls hidden aria-label="Filter the release log">
+  <form class="w11-rl-controls" data-rl-controls data-local hidden aria-label="Filter the release log">
    <div class="w11-rl-ctl w11-rl-products">
     <span class="w11-rl-label" id="rl-products">Product</span>
     <div class="w11-rl-chips" role="group" aria-labelledby="rl-products">
@@ -42,7 +42,7 @@ releaseLogScript: true
     <div class="w11-rl-meta">
      <p class="w11-rl-product">{{ e.product.name }}</p>
      <p class="w11-rl-version"><a href="#{{ aid }}">{{ e.version }}</a></p>
-     <p class="w11-rl-date"><time datetime="{{ e.date }}">{{ e.date | niceDate }}</time></p>
+     <p class="w11-rl-date"><time datetime="{{ e.date | isoDate }}">{{ e.date | longDate }}</time></p>
      <ul class="w11-rl-lights" aria-label="What this release holds">
       {%- for k in releases.sections %}
       <li{% if k in e.kinds %} class="on"{% endif %}><span class="w11-rl-bit" aria-hidden="true"></span>{{ k }}{% if not (k in e.kinds) %}<span class="w11-visually-hidden"> (none in this release)</span>{% endif %}</li>

@@ -1,0 +1,67 @@
+---
+layout: layouts/legal.njk
+title: Privacy notice
+description: What the wi11iamson website collects, why, and how to ask about it.
+permalink: /privacy/
+headLabel: Privacy
+headTitle: What this site collects, and why.
+headLead: Very little. No cookies, no analytics and no advertising. If you write to us, we use what you send to reply.
+updated: 2026-12-21
+review: draft
+sections:
+  - { id: "who", title: "Who we are" }
+  - { id: "browsing", title: "When you browse" }
+  - { id: "contact", title: "When you write to us" }
+  - { id: "use", title: "How we use it" }
+  - { id: "sharing", title: "Who else handles it" }
+  - { id: "keeping", title: "How long we keep it" }
+  - { id: "choices", title: "Your choices" }
+  - { id: "signals", title: "Do Not Track and privacy signals" }
+  - { id: "children", title: "Children" }
+  - { id: "changes", title: "Changes" }
+---
+<h2 id="who">Who we are</h2>
+<p>{% wm %} is an AI company based in {{ site.location }}. This notice covers this website, {{ site.url | replace("https://", "") }}. Work we do for a client is covered by the written agreement for that work.</p>
+<p>Questions about this notice go to <a href="mailto:{{ site.contactEmail }}">{{ site.contactEmail }}</a>.</p>
+
+<h2 id="browsing">When you browse</h2>
+<p>This site sets no cookies and stores nothing in your browser. It has no analytics, no advertising and no tracking pixels. The fonts and images are served from this site, so your browser doesn't contact other companies to show a page.</p>
+<p>The site is hosted on GitHub Pages, a service of GitHub, Inc. GitHub <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">says</a> it logs and stores each visitor's IP address for security purposes, and its <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">privacy statement</a> describes how it handles data. We don't receive those logs.</p>
+<p>The task finder on the home page runs in your browser. What you pick there is passed to the contact page in the page's address, and it reaches us only if you send it.</p>
+
+<h2 id="contact">When you write to us</h2>
+{%- if contactForm.on %}
+<p>If you use the contact form, we receive what you type: your name, your email address, your company if you add it, what you're after and your message. The form goes to our own small service, which emails it to us and keeps nothing: no copy, no database, and nothing you typed in its logs. If you email us directly, we receive your email as you send it.</p>
+{%- else %}
+<p>When you email us, we receive your email as you send it: your email address, your name if you include it, and your message.</p>
+{%- endif %}
+<p>Please leave out anything sensitive, such as health or financial details about a person. A short description of the task is all we need to start.</p>
+
+<h2 id="use">How we use it</h2>
+<p>We use what you send to reply to you, to talk about the work you asked about and to keep a record of that conversation. We don't sell it, rent it or use it for advertising, and we don't add you to a mailing list.</p>
+
+<h2 id="sharing">Who else handles it</h2>
+<p>A few service providers handle your message on our behalf, and only to deliver or store it:</p>
+<ul>
+{%- if contactForm.on and site.contactFormHost %}
+ <li>{{ site.contactFormHost }} runs our form service and delivers its email to us.</li>
+{%- endif %}
+ <li>Our email provider stores the messages we send and receive.</li>
+ <li>GitHub hosts the site, as described above.</li>
+</ul>
+<p>We don't use a form service from another company. We may also share information if the law requires it.</p>
+
+<h2 id="keeping">How long we keep it</h2>
+<p>We keep messages as long as we need them to reply and to keep reasonable business records, then delete them.</p>
+
+<h2 id="choices">Your choices</h2>
+<p>You can ask us what we have from you, ask us to correct it or ask us to delete it. Write to <a href="mailto:{{ site.contactEmail }}">{{ site.contactEmail }}</a> and we'll take care of it. We won't treat you differently for asking.</p>
+
+<h2 id="signals">Do Not Track and privacy signals</h2>
+<p>We don't track visitors across sites or over time, so Do Not Track and Global Privacy Control signals have nothing to switch off here. The site works the same either way.</p>
+
+<h2 id="children">Children</h2>
+<p>This site is for businesses. We don't knowingly collect information from children under 16. If you think a child has written to us, let us know and we'll delete it.</p>
+
+<h2 id="changes">Changes</h2>
+<p>If this notice changes, we'll post the new version here and update the date at the top. If we start collecting something new, we'll say so here before we do.</p>
