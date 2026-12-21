@@ -93,5 +93,8 @@
   input.addEventListener("input", function () { if (input.value.trim()) showTool(false); else rest(); });
   input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); showTool(true); } });
   go.addEventListener("click", function () { showTool(true); });
+  // the controls show by their own class, so they never depend on the head script's timer
+  var controls = document.querySelector(".w11-finder-controls");
+  if (controls) controls.classList.add("is-ready");
 
 })();

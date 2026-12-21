@@ -121,8 +121,9 @@ html{scroll-padding-top:var(--space-6)}
 .w11-finder-go{color:var(--color-wi11-blue-700);font-weight:var(--font-weight-medium)}
 .w11 .w11-finder-tool .w11-hint{margin:0}
 
-/* without JavaScript the field rests on the W and the controls stay hidden */
-html:not(.w11-js) .w11-finder-controls{display:none}
+/* without JavaScript the field rests on the W and the controls stay hidden; finder.js marks them
+   .is-ready once it is wired up, so a slow phone that loses .w11-js to the head timer still shows them */
+html:not(.w11-js) .w11-finder-controls:not(.is-ready){display:none}
 
 @media(max-width:1000px){
   .w11-hero-finder .w11-hero-text,.w11-finder{grid-column:1 / -1}
@@ -168,7 +169,9 @@ html:not(.w11-js) .w11-finder-controls{display:none}
 .w11-js .w11-steps-lit li:not(.is-lit) .w11-lights i.new{background:var(--dot-off)}
 
 /* ---------- reveal (kit: .w11-reveal): short and small, so a fast scroll never catches a block faded ---------- */
-.w11-js .w11-reveal{transform:translateY(8px);transition-duration:220ms}
+@media screen and (prefers-reduced-motion:no-preference){
+  .w11-js .w11-reveal{transform:translateY(8px);transition-duration:220ms}
+}
 
 /* ---------- scoping strip under an inner page's hero (page-head.njk, headScope): lengths, never prices ---------- */
 .w11-scope{grid-column:1 / -1;list-style:none;margin:clamp(var(--space-10),5vw,var(--space-14)) 0 0;padding:0;

@@ -3,6 +3,8 @@
 //    and added to the email link's subject and body. Read from the address only: nothing is stored
 //    or sent anywhere. Values are set with textContent, never parsed as HTML.
 // 2. A "Copy address" button for people without a mail app.
+// Each control is shown here by its own hidden attribute and .is-ready class, never by the head
+// script's .w11-js timer, so a slow phone still gets them.
 (function () {
   var MAX = 120;
   function clean(v) {
@@ -18,16 +20,17 @@
     var toolLine = document.getElementById("contact-tool-line"), toolText = document.getElementById("contact-tool-text");
     if (task) taskText.textContent = task; else taskText.parentNode.hidden = true;
     if (tool) { toolText.textContent = tool; toolLine.hidden = false; }
-    box.hidden = false;
+    box.hidden = false; box.classList.add("is-ready");
     var address = mail.getAttribute("href").replace(/^mailto:/, "").split("?")[0];
     var subject = task ? "One task: " + task : "One task, with " + tool;
     var body = (task ? "Task: " + task + "\n" : "") + (tool ? "Tool: " + tool + "\n" : "") + "\nWho does it today:\n\nWhere the information lives:\n";
-    mail.setAttribute("href", "mailto:" + address + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body));
+    // mail apps expect CRLF line breaks in a mailto body (RFC 6068), so each \n is sent as %0D%0A
+    mail.setAttribute("href", "mailto:" + address + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body).replace(/%0A/g, "%0D%0A"));
   }
 
   var row = document.getElementById("contact-copy-row"), btn = document.getElementById("contact-copy"), status = document.getElementById("contact-copy-status");
   if (!row || !btn || !mail) return;
-  row.hidden = false;
+  row.hidden = false; row.classList.add("is-ready");
   var addr = btn.getAttribute("data-address");
   function done(text) { status.textContent = text; setTimeout(function () { status.textContent = ""; }, 4000); }
   function selectAddress() {
