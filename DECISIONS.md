@@ -2,6 +2,7 @@
 
 Two-way door choices, newest first. One line each: date, who (agent id or person), the choice, why.
 
+- 2026-12-21, claude (builder, for jordan): Home page rebuilt as prototype A, find your start, at Jordan's pick; Trust folded into About.
 - 2026-12-21, claude (builder, for jordan): Replaced the resume site with the wi11iamson website, at Jordan's word ("Just replace the existing wi11iamson-site repo"). The resume is kept on the `resume-site` branch. The custom domain is left out until Jordan picks one.
 - 2026-12-21, jordan: Pages source set to GitHub Actions; the site's address will be wi11iamson.ai.
 - 2026-12-21, jordan: hello@wi11iamson.ai is live, so the contact address is confirmed and the deploy check no longer blocks.

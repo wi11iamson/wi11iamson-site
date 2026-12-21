@@ -26,6 +26,9 @@ export default function (eleventyConfig) {
   // A dot field that changes images (DOTS.md, "Changing images"); assets/dot-morph.js plays it.
   eleventyConfig.addShortcode("dotMorph", (frames, play = "story", size = 7, cls = "") =>
     dotMorph({ size, frames: String(frames).split(","), play, cls }));
+  // A field drawn from whole-grid frames (src/_data/finder.json); assets/finder.js picks the frame.
+  eleventyConfig.addShortcode("dotFrames", (sets, size = 9, id = "", cls = "") =>
+    dotMorph({ size, sets, play: "pick", id, cls }));
   eleventyConfig.addShortcode("glyph", (name, label = "") => `<span class="w11-glyph-box">${dotGlyph(String(name), { label })}</span>`);
 
   // The wordmark, inline: lowercase, mono, only the two ones in wi11 blue.

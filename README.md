@@ -10,7 +10,7 @@ The public website for wi11iamson, built with [Eleventy](https://www.11ty.dev/) 
  src/*.njk pages  +  src/_includes (layout, header, footer) |
  src/_data/site.json (switches)  ---------------------------+
                                                             v
-                                     npm run build  ->  _site/  (plain HTML, no client JavaScript)
+                                     npm run build  ->  _site/  (plain HTML, a few small deferred scripts)
                                                             |
                                      npm run check  ->  links, anchors, titles, one h1 per page,
                                                             |   confirmed contact address
@@ -26,6 +26,17 @@ npm run build      # writes _site/
 npm run check      # checks the built site; fails on any broken link
 npm run preview    # writes _preview/, a copy with relative links for private previews
 ```
+
+## Pages
+
+| Page | Source | What it holds |
+| --- | --- | --- |
+| Home | `src/index.njk` | Find your start: the headline, a role and tool finder on the dot field (`src/assets/finder.js`, frames in `src/_data/finder.json`), why start now, how a first task goes, the two ways to start and the closing blue band |
+| Advisory | `src/advisory.njk` | advisory by wi11iamson |
+| Workshops | `src/workshops.njk` | workshops w/ wi11iamson |
+| About | `src/about.njk` | What it is, the name, how the work gets done, and the three commitments every engagement starts from (the old Trust page) |
+| Contact | `src/contact.njk` | The contact address |
+| Not found | `src/404.njk` | The 404 page |
 
 ## Switches in `src/_data/site.json`
 

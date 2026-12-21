@@ -74,7 +74,64 @@ html{scroll-padding-top:var(--space-6)}
 
 /* ---------- morphing dot fields (kit: .w11-dot-morph) ---------- */
 .w11-name-morph{margin-top:var(--space-10);--morph-size:200px}
-.w11-who-morph{margin-top:var(--space-10);--morph-size:220px}
-.w11-index li[data-morph-frame]{cursor:default}
-@media(max-width:820px){.w11-name-morph,.w11-who-morph{--morph-size:160px;margin-top:var(--space-6)}}
+@media(max-width:820px){.w11-name-morph{--morph-size:160px;margin-top:var(--space-6)}}
 
+/* ---------- home: find your start (assets/finder.js) ---------- */
+/* hero words on columns 1 to 6, the finder from column 7 */
+.w11 .w11-hero-finder .w11-display--long{font-size:clamp(44px,5.6vw,calc(var(--font-size-hero) * .72))}
+.w11-hero-finder .w11-hero-text{grid-column:1 / 7}
+.w11-finder{grid-column:7 / 13;display:grid;grid-template-columns:minmax(0,11fr) minmax(0,14fr);column-gap:var(--space-8);row-gap:var(--space-8);align-items:start}
+.w11 .w11-finder .w11-dot-morph{grid-column:1;grid-row:1;order:0;max-width:none;width:100%;--dot-morph-step:24ms}
+.w11-finder-out{grid-column:2;grid-row:1;align-self:center}
+.w11-finder-controls{grid-column:1 / -1;grid-row:2;border-top:1px solid var(--semantic-border-default);padding-top:var(--space-6)}
+
+/* the result: always labeled as typical first tasks, never a score or a promise */
+.w11 .w11-finder-out .w11-label{margin:0 0 var(--space-2)}
+.w11 .w11-finder-for{font-size:clamp(20px,1.9vw,26px);font-weight:var(--font-weight-light);line-height:1.2;margin:0 0 var(--space-4);color:var(--semantic-text-default)}
+.w11-finder-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--semantic-border-default)}
+.w11-finder-list li{padding:var(--space-3) 0;border-bottom:1px solid var(--semantic-border-default);font-size:var(--font-size-body);line-height:1.4}
+.w11 .w11-finder-hint{margin:0;color:var(--semantic-text-muted);font-size:var(--font-size-body);line-height:1.5;max-width:30ch}
+.w11 .w11-finder-note{margin:var(--space-3) 0 0;font-size:var(--font-size-caption);color:var(--semantic-text-muted)}
+
+/* the controls: plain buttons for roles, one small box for a tool */
+.w11-finder-controls fieldset{border:0;margin:0;padding:0;min-width:0}
+.w11 .w11-finder-q{padding:0;font-size:var(--font-size-small);font-weight:var(--font-weight-medium);color:var(--semantic-text-default);margin:0 0 var(--space-3)}
+.w11-finder-roles{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.w11-finder-btn{font:inherit;font-size:15px;min-height:44px;padding:0 var(--space-4);border:1px solid var(--color-wi11-blue-500);border-radius:var(--radius-md);
+  background:var(--semantic-surface-panel);color:var(--semantic-text-default);cursor:pointer;transition:background-color .2s var(--motion-ease),border-color .2s var(--motion-ease)}
+.w11-finder-btn:hover{background:var(--semantic-action-secondary-hover)}
+/* a pressed role is lit, like a dot: wi11 blue with white words */
+.w11-finder-btn[aria-pressed="true"]{background:var(--semantic-action-primary);color:var(--semantic-text-on-blue)}
+.w11-finder-tool{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--space-2) var(--space-3);margin-top:var(--space-5)}
+.w11-finder-tool .w11-field{flex:1 1 220px;max-width:300px}
+.w11-finder-tool .w11-field input{min-height:44px}
+.w11-finder-go{color:var(--color-wi11-blue-700);font-weight:var(--font-weight-medium)}
+.w11 .w11-finder-tool .w11-hint{margin:0}
+
+/* without JavaScript the field rests on the W and the controls stay hidden */
+html:not(.w11-js) .w11-finder-controls{display:none}
+
+@media(max-width:1000px){
+  .w11-hero-finder .w11-hero-text,.w11-finder{grid-column:1 / -1}
+  .w11-finder{max-width:640px;margin-top:var(--space-6)}
+}
+@media(max-width:560px){
+  .w11-finder{grid-template-columns:116px minmax(0,1fr);column-gap:var(--space-5);row-gap:var(--space-6)}
+  .w11-finder-out{align-self:start}
+  .w11-finder-list li{font-size:15px}
+  .w11 .w11-finder-for{font-size:20px;margin-bottom:var(--space-3)}
+}
+
+/* how a first task goes: one more light per step, lit once as the step comes into view */
+.w11-steps-lit .w11-lights i.new{transition:background-color var(--dot-morph-on) var(--motion-ease) 200ms}
+.w11-js .w11-steps-lit li:not(.is-lit) .w11-lights i.new{background:var(--dot-off)}
+
+/* ---------- closing band (partials/closing.njk with closingBand): blue field, paper button ---------- */
+.w11 .w11-statement .w11-closing-band-btn{background:var(--color-neutral-paper);color:var(--color-wi11-blue-700);margin-top:var(--space-8)}
+.w11 .w11-statement .w11-closing-band-btn:hover{background:var(--color-wi11-blue-50);color:var(--color-wi11-blue-700)}
+.w11-closing-band .w11-band-art .w11-dot-field{max-width:360px}
+.w11 .w11-statement .w11-closing-band-title{font-size:clamp(40px,6vw,84px);font-weight:var(--font-weight-light);line-height:1.02;letter-spacing:-0.015em;color:var(--semantic-text-on-blue);margin:0 0 var(--space-6);max-width:15ch}
+
+@media (prefers-reduced-motion:reduce){
+  .w11-finder-btn,.w11-steps-lit .w11-lights i.new{transition:none}
+}
