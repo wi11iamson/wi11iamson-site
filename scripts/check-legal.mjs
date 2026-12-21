@@ -1,6 +1,8 @@
 // Checks the built site against what the privacy notice and the footer promise.
-//  footer     every page has the Legal footer links (privacy, terms, accessibility)
-//  review     legal drafts and "To confirm" notes: a warning before launch, a failure once launched
+//  footer     every page has one footer with one set of links (site and legal), and no large wordmark
+//  review     pages pending legal review (front matter, internal): a warning before launch, a failure once
+//             launched; the page itself never shows its review status, and notes to confirm never ship
+//  dates      every date shows a real date (no "undefined")
 //  requests   no page or stylesheet loads a script, stylesheet, font, image or frame from another site,
 //             or opens a connection to one (preconnect, dns-prefetch)
 //  storage    no script sets cookies or uses browser storage or beacons
@@ -19,6 +21,7 @@ import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const LEGAL = ["/privacy/", "/terms/", "/accessibility/"];
+const SITE_LINKS = ["/advisory/", "/workshops/", "/about/", "/contact/"];
 const STORAGE = /\b(document\.cookie|localStorage|sessionStorage|indexedDB|sendBeacon)\b/;
 const RETIRED = /\bscary\b/i;
 // form services: Jordan's word (Dec 21) was that we don't need one, so naming or calling one fails
@@ -50,21 +53,37 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
   const formPages = [];
   const ownHosts = new Set(site.contactEndpointHosts || []);
   const interests = env.RECEIVER_INTERESTS || receiverInterests();
-  let drafts = 0, confirms = 0;
 
   for (const file of pages) {
     const html = readFileSync(file, "utf8");
     const name = relative(root, file);
     const is404 = /404/.test(name);
 
-    // footer
-    const legalNav = (html.match(/<nav[^>]*aria-label="Legal"[^>]*>([\s\S]*?)<\/nav>/) || [])[1];
-    if (!legalNav) fails.push(`${name}: footer has no Legal links`);
-    else for (const p of LEGAL) if (!legalNav.includes(`href="${p}"`) && !legalNav.includes(`${p.slice(1)}index.html"`)) fails.push(`${name}: footer is missing a link to ${p}`);
+    // footer: one footer, one set of links (site and legal together), and only the small inline wordmark.
+    // Jordan (Dec 21): "the wi11iamson is way too big", "we shouldn't have what looks like 2 footers",
+    // "it should all just be one footer".
+    const footers = html.match(/<footer\b[\s\S]*?<\/footer>/g) || [];
+    if (footers.length !== 1) fails.push(`${name}: ${footers.length} footers, expected 1`);
+    const footer = footers[0] || "";
+    const navs = footer.match(/<nav\b[\s\S]*?<\/nav>/g) || [];
+    if (navs.length !== 1) fails.push(`${name}: footer has ${navs.length} sets of links, expected 1`);
+    for (const p of [...SITE_LINKS, ...LEGAL]) if (!(navs[0] || "").includes(`href="${p}"`) && !(navs[0] || "").includes(`${p.slice(1)}index.html"`)) fails.push(`${name}: footer is missing a link to ${p}`);
+    if (/w11-footer-mark|w11-footer-xl/.test(footer)) fails.push(`${name}: footer has the large wordmark block`);
+    const marks = footer.match(/class="w11-wordmark[^"]*"/g) || [];
+    if (marks.some((m) => !/w11-inline/.test(m))) fails.push(`${name}: footer wordmark isn't the small inline one`);
 
-    // review
-    if (/data-legal-review="draft"/.test(html)) drafts++;
-    confirms += (html.match(/data-confirm/g) || []).length;
+    // review: "Draft for legal review" may stand; open notes to ourselves may not reach the site
+    // (Jordan, Dec 21: "there are some "to be confirmed" sections. Lets remove that language.")
+    // the review status is internal (Jordan, Dec 21): the page never says draft
+    if (/draft for legal review|pending (legal )?review|data-legal-review/i.test(text(html)) || /data-legal-review/.test(html)) fails.push(`${name}: shows its legal review status; keep that internal (LEGAL-REVIEW.md)`);
+    const note = text(html).match(/\bto (be )?confirm(ed)?\b|\bTBC\b|\bTBD\b|data-confirm/i) || html.match(/data-confirm/);
+    if (note) fails.push(`${name}: has a note to confirm ("${note[0]}"); take it out before it goes live`);
+    // dates: a "Last updated" line must show a real date (Jordan caught "undefined" on the live pages, Dec 21)
+    for (const m of html.matchAll(/<time\b[^>]*datetime="([^"]*)"[^>]*>([^<]*)<\/time>/g)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(m[1])) fails.push(`${name}: a <time> has datetime "${m[1]}", not YYYY-MM-DD`);
+      if (!/^(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}$/.test(m[2].trim())) fails.push(`${name}: a date reads "${m[2].trim()}"`);
+    }
+    if (/\b(undefined|NaN|\[object Object\])\b/.test(text(html))) fails.push(`${name}: shows "${text(html).match(/\b(undefined|NaN|\[object Object\])\b/)[0]}"`);
 
     // requests: anything the browser fetches by itself
     for (const m of html.matchAll(/<(script|link|img|iframe|source|video|audio|embed|object)\b[^>]*>/g)) {
@@ -197,8 +216,9 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
   }
 
   // review
-  if (drafts || confirms) {
-    const msg = `${drafts} legal page(s) marked draft, ${confirms} "To confirm" note(s): have them reviewed before launch`;
+  const drafts = (opts.draftPages || []).length;
+  if (drafts) {
+    const msg = `${drafts} legal page(s) still pending legal review (${opts.draftPages.join(", ")}); see LEGAL-REVIEW.md`;
     (site.launched ? fails : warns).push(msg);
   }
   return { fails, warns, pages: pages.length };
@@ -213,7 +233,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const products = JSON.parse(readFileSync(new URL("../src/_data/products.json", import.meta.url)));
     if (!site.showProducts) hiddenNames = products.map((p) => p.name || p.title || "").filter(Boolean);
   } catch { /* no product list */ }
-  const { fails, warns, pages } = checkBuilt(root, site, process.env, { hiddenNames });
+  // legal pages still marked review: draft in their front matter (internal; never shown on the page)
+  const srcDir = new URL("../src/", import.meta.url);
+  const draftPages = readdirSync(srcDir).filter((f) => f.endsWith(".njk") && /^review:\s*draft\s*$/m.test(readFileSync(new URL(f, srcDir), "utf8")));
+  const { fails, warns, pages } = checkBuilt(root, site, process.env, { hiddenNames, draftPages });
   for (const w of warns) console.log(`warn  ${w}`);
   for (const f of fails) console.log(`FAIL  ${f}`);
   console.log(`legal and privacy: ${pages} pages checked, ${fails.length} failures, ${warns.length} warnings`);

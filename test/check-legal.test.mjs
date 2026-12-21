@@ -9,7 +9,8 @@ import { execFileSync } from "node:child_process";
 import { checkBuilt } from "../scripts/check-legal.mjs";
 
 const site = { url: "https://wi11iamson.ai", contactEmail: "hello@wi11iamson.ai", launched: false, contactEndpointHosts: ["forms.wi11iamson.ai"], contactFormHost: "Example Cloud" };
-const footer = '<nav aria-label="Legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a></nav>';
+const links = '<a href="/advisory/">A</a><a href="/workshops/">W</a><a href="/about/">Ab</a><a href="/contact/">C</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a>';
+const footer = `<footer><p>© 2026 <span class="w11-wordmark w11-inline">wi11iamson</span></p><nav aria-label="Footer">${links}</nav></footer>`;
 const goodForm = `<form id="contact-form" action="https://forms.wi11iamson.ai/contact" method="post">
 <label for="n">Name</label><input id="n" name="name" type="text" required>
 <label for="e">Email</label><input id="e" name="email" type="email" required>
@@ -42,17 +43,40 @@ function fails(pages, opts = {}) {
 const has = (r, re) => r.fails.some((f) => re.test(f));
 
 test("a good page and form pass", () => assert.deepEqual(fails({ "contact/index.html": goodForm }).fails, []));
-test("footer: a page without the Legal links fails", () => assert.ok(has(fails({ "nofooter/index.html": "<p>x</p>" }), /no Legal links/)));
+test("footer: a page without a footer fails", () => assert.ok(has(fails({ "nofooter/index.html": "<p>x</p>" }), /0 footers/)));
 test("footer: a missing accessibility link fails", () => {
   const dir = build({});
-  writeFileSync(join(dir, "index.html"), '<html lang="en"><nav aria-label="Legal"><a href="/privacy/">P</a><a href="/terms/">T</a></nav></html>');
+  writeFileSync(join(dir, "index.html"), `<html lang="en">${footer.replace('<a href="/accessibility/">Accessibility</a>', "")}</html>`);
   try { assert.ok(has(checkBuilt(dir, site), /missing a link to \/accessibility\//)); } finally { rmSync(dir, { recursive: true }); }
 });
-test("review: drafts warn before launch and fail after", () => {
-  const page = { "terms/index.html": '<p data-legal-review="draft">Draft</p><mark data-confirm>To confirm</mark>' };
-  const before = fails(page);
-  assert.equal(before.fails.length, 0); assert.ok(before.warns.some((w) => /1 legal page/.test(w)));
-  assert.ok(has(fails(page, { site: { launched: true } }), /marked draft/));
+// Jordan (Dec 21): "we shouldn't have what looks like 2 footers" and "the wi11iamson is way too big"
+const withFooter = (f) => { const dir = build({}); writeFileSync(join(dir, "index.html"), `<html lang="en">${f}</html>`); try { return checkBuilt(dir, site); } finally { rmSync(dir, { recursive: true }); } };
+test("footer: two sets of links fail", () => assert.ok(has(withFooter(footer.replace("</footer>", '<nav aria-label="Legal"><a href="/privacy/">P</a></nav></footer>')), /2 sets of links/)));
+test("footer: the large wordmark block fails", () => assert.ok(has(withFooter(footer.replace("<footer>", '<footer><a class="w11-footer-mark"><span class="w11-wordmark">wi11iamson</span></a>')), /large wordmark/)));
+test("footer: a wordmark that isn't the small inline one fails", () => assert.ok(has(withFooter(footer.replace("w11-wordmark w11-inline", "w11-wordmark")), /isn't the small inline one/)));
+test("footer: two footers fail", () => assert.ok(has(withFooter(footer + footer), /2 footers/)));
+test("review: pages pending review warn before launch and fail after", () => {
+  const before = fails({}, { check: { draftPages: ["terms.njk"] } });
+  assert.equal(before.fails.length, 0); assert.ok(before.warns.some((w) => /pending legal review/.test(w)));
+  assert.ok(has(fails({}, { site: { launched: true }, check: { draftPages: ["terms.njk"] } }), /pending legal review/));
+});
+// Jordan (Dec 21): "remove the public "draft for legal review" label and make an internal note"
+test("review: a page that shows its review status fails", () => {
+  assert.ok(has(fails({ "terms/index.html": "<p>Draft for legal review</p>" }), /keep that internal/));
+  assert.ok(has(fails({ "terms/index.html": '<span data-legal-review="draft" hidden></span>' }), /keep that internal/));
+});
+// Jordan (Dec 21): "there are some "to be confirmed" sections. Lets remove that language."
+test("review: a note to confirm fails, even before launch", () => {
+  assert.ok(has(fails({ "terms/index.html": "<p>To confirm: the courts.</p>" }), /note to confirm/));
+  assert.ok(has(fails({ "terms/index.html": "<p>Courts TBD.</p>" }), /note to confirm/));
+  assert.ok(has(fails({ "terms/index.html": '<mark data-confirm>x</mark>' }), /note to confirm/));
+});
+// Jordan (Dec 21): "all the pages have a last updated date of undefined"
+test("dates: an undefined date fails", () => {
+  assert.ok(has(fails({ "terms/index.html": '<p>Last updated <time datetime="Mon Dec 21 2026 00:00:00 GMT+0000">undefined undefined, NaN</time></p>' }), /datetime "Mon Dec/));
+  assert.ok(has(fails({ "terms/index.html": '<p>Last updated <time datetime="2026-12-21">undefined undefined, NaN</time></p>' }), /a date reads "undefined/));
+  assert.ok(has(fails({ "terms/index.html": "<p>Updated undefined</p>" }), /shows "undefined"/));
+  assert.equal(fails({ "terms/index.html": '<p>Last updated <time datetime="2026-12-21">December 21, 2026</time></p>' }).fails.length, 0);
 });
 test("requests: a script from another site fails", () => assert.ok(has(fails({ "a/index.html": '<script src="https://www.googletagmanager.com/gtag/js"></script>' }), /from another site/)));
 test("requests: a font stylesheet from another site fails", () => assert.ok(has(fails({ "a/index.html": '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=X">' }), /from another site/)));

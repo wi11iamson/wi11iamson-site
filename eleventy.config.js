@@ -38,12 +38,18 @@ export default function (eleventyConfig) {
     return words.length < 3 ? words.join(" ") : words.slice(0, -1).join(" ") + "\u00a0" + words[words.length - 1];
   });
 
-  // "2026-12-21" as "December 21, 2026", for the legal pages' "Last updated" line.
-  eleventyConfig.addFilter("longDate", (iso) => {
-    const [y, m, d] = String(iso).split("-").map(Number);
-    const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-    return `${months[m - 1]} ${d}, ${y}`;
-  });
+  // A front-matter date as "December 21, 2026" (longDate) or "2026-12-21" (isoDate), for the legal pages'
+  // "Last updated" line. YAML reads an unquoted 2026-12-21 as a Date, so both kinds are handled; anything
+  // else fails the build rather than printing "undefined" (Jordan caught that on the live pages, Dec 21).
+  const ymd = (v) => {
+    if (v instanceof Date && !isNaN(v)) return [v.getUTCFullYear(), v.getUTCMonth() + 1, v.getUTCDate()];
+    const m = String(v ?? "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (m) return [Number(m[1]), Number(m[2]), Number(m[3])];
+    throw new Error(`not a date: ${v}`);
+  };
+  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  eleventyConfig.addFilter("longDate", (v) => { const [y, m, d] = ymd(v); return `${months[m - 1]} ${d}, ${y}`; });
+  eleventyConfig.addFilter("isoDate", (v) => ymd(v).map((n, i) => String(n).padStart(i ? 2 : 4, "0")).join("-"));
 
   // The wordmark, inline: lowercase, mono, only the two ones in wi11 blue.
   eleventyConfig.addShortcode("wm", () =>

@@ -99,3 +99,19 @@ Jordan: "for #3, let's add the llms.txt and make sure we account for that as par
 
 ### Form on hold until hosting (Dec 21)
 Jordan: "none yet. leave it as the email option, and we'll address this when we get hosting setup. make note of it in the backlog". He has no Azure or Google Cloud yet; Cloudflare (free, likely moves DNS), Namecheap hosting (about $56 a year, PHP) and Google Apps Script (free, personal Gmail, 100 a day) were the other options. The live site keeps the email link: `contactEndpoint` stays empty, so the form never renders. The receiver code and its tests stay in `services/contact` for when hosting is picked. The privacy notice now describes only email while there's no form, and the check fails if the notice describes a form the site doesn't have, or a live form without naming its host (`contactFormHost`).
+
+## One footer (Dec 21, 2026)
+Jordan, on the live footer: "the wi11iamson is way too big. and we shouldn't have what looks like 2 footers. the two sets of links is clunky. it should all just be one footer. since the actual footer already has the small wi11iamson with the copyright, we probably can simplify the section above, and move some of the links down into the actual footer."
+
+1. **One band**: the line and "© 2026 wi11iamson · Minneapolis area · hello@" on columns 1 to 6, and one set of seven links (Advisory, Workshops, About, Contact, Privacy, Terms, Accessibility) from column 7. Under 1100px the links sit under the line from the same left edge. The large wordmark block is gone; the small inline wordmark in the copyright is the only one.
+2. **Check**: the build fails if a page has more or fewer than one footer, the footer has more than one set of links or misses any of the seven, carries the large wordmark block, or any wordmark that isn't the small inline one. Run against the footer that was live, it fails on every page.
+
+## Dates and notes on the legal pages (Dec 21, 2026)
+Jordan, on the live legal pages: "all the pages have a last updated date of undefined. also, there are some "to be confirmed" sections. Lets remove that language. We can keep the "draft pending legal review" language."
+
+1. **Dates**: YAML reads `updated: 2026-12-21` as a date, which the old filter didn't handle. `longDate` and `isoDate` now take either kind and stop the build on anything else.
+2. **No notes to confirm on the site**: the four "To confirm" notes are gone; "Draft for legal review" stays. The four open points (the business's legal name, the courts for disputes, how long messages are kept, and whether AI tools help with replies) are for the lawyer's review, not the live pages.
+3. **Checks**: the build fails on any "to confirm", "TBC" or "TBD" note, any date that isn't a real date, and any page showing "undefined", "NaN" or "[object Object]". Run against the live pages, they fail on all three legal pages.
+
+## Review status internal (Dec 21, 2026)
+Jordan: "can we also remove the public "draft for legal review" label and make an internal note that these are still pending review? i dont think thats a huge risk. we dont have paying clients yet." The label is gone from the pages. LEGAL-REVIEW.md holds the status and the four open points; `review: draft` stays in each page's front matter. The check warns before launch, fails at launch, and fails if a page ever shows its review status.
