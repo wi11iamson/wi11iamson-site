@@ -9,5 +9,9 @@
   "showProducts": false,
   "year": 2026,
   "legalUpdated": "2026-12-21",
-  "location": "the Minneapolis area, Minnesota"
+  "location": "the Minneapolis area, Minnesota",
+  "contactEndpoint": "",
+  "contactEndpointHosts": [
+    "forms.wi11iamson.ai"
+  ]
 }

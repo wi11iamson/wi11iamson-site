@@ -8,8 +8,9 @@
     "start": "eleventy --serve",
     "build": "eleventy",
     "check": "node scripts/check-site.mjs _site && node scripts/check-legal.mjs _site",
-    "test": "node --test test/*.test.mjs",
-    "preview": "node scripts/make-preview.mjs _site _preview"
+    "test": "node --test test/*.test.mjs services/contact/test/*.test.mjs",
+    "preview": "node scripts/make-preview.mjs _site _preview",
+    "preview:form": "CONTACT_FORM_PREVIEW=1 eleventy && CONTACT_FORM_PREVIEW=1 npm run check && node scripts/make-preview.mjs _site _preview"
   },
   "engines": { "node": ">=20" },
   "devDependencies": {

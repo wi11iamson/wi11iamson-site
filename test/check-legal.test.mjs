@@ -8,18 +8,20 @@ import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { checkBuilt } from "../scripts/check-legal.mjs";
 
-const site = { url: "https://wi11iamson.ai", contactEmail: "hello@wi11iamson.ai", launched: false };
+const site = { url: "https://wi11iamson.ai", contactEmail: "hello@wi11iamson.ai", launched: false, contactEndpointHosts: ["forms.wi11iamson.ai"] };
 const footer = '<nav aria-label="Legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a></nav>';
-const goodForm = `<form id="contact-form" action="mailto:hello@wi11iamson.ai?subject=One%20task" method="post" enctype="text/plain">
+const goodForm = `<form id="contact-form" action="https://forms.wi11iamson.ai/contact" method="post">
 <label for="n">Name</label><input id="n" name="name" type="text" required>
-<label><input type="radio" name="interest" value="x"> X</label>
+<label for="e">Email</label><input id="e" name="email" type="email" required>
+<label><input type="radio" name="interest" value="Products"> Products</label>
 <label for="m">Task</label><textarea id="m" name="message" required></textarea>
-<p>This opens a new email in your own mail app. See the <a href="/privacy/#contact">privacy notice</a>.</p></form>
+<div class="w11-trap" aria-hidden="true"><label for="g">Leave</label><input id="g" name="_gotcha" type="text" tabindex="-1" autocomplete="off"></div>
+<p>See the <a href="/privacy/#contact">privacy notice</a>.</p><button type="submit">Send</button></form>
 <a href="mailto:hello@wi11iamson.ai">hello@wi11iamson.ai</a>`;
 
 function build(pages, js = {}) {
   const dir = mkdtempSync(join(tmpdir(), "legal-"));
-  const all = { "index.html": "<p>Home</p>", "privacy/index.html": "<p>The form writes an email in your own mail app.</p>", ...pages };
+  const all = { "index.html": "<p>Home</p>", "privacy/index.html": "<p>The form goes to our own small service, which emails it to us and keeps nothing.</p>", ...pages };
   for (const [p, body] of Object.entries(all)) {
     mkdirSync(join(dir, p, ".."), { recursive: true });
     writeFileSync(join(dir, p), `<html lang="en"><body>${body}${p.includes("nofooter") ? "" : footer}</body></html>`);
@@ -52,17 +54,31 @@ test("requests: an outbound link is fine", () => assert.equal(fails({ "a/index.h
 test("storage: a script that sets a cookie fails", () => assert.ok(has(fails({}, { js: { "assets/x.js": "document.cookie = 'a=1'" } }), /document\.cookie/)));
 test("storage: localStorage in an inline script fails", () => assert.ok(has(fails({ "a/index.html": "<script>localStorage.setItem('a',1)</script>" }), /localStorage/)));
 // Jordan (Dec 21): "we don't need formspree". A form that posts to a form service fails.
-test("form: posting to a form service fails", () => assert.ok(has(fails({ "contact/index.html": goodForm.replace("mailto:hello@wi11iamson.ai?subject=One%20task", "https://formspree.io/f/abc") }), /with no form service/)));
-test("form: writing to another address fails", () => assert.ok(has(fails({ "contact/index.html": goodForm.replace("mailto:hello@wi11iamson.ai?", "mailto:someone@example.com?") }), /must write an email to hello@wi11iamson.ai/)));
+test("form: posting to a form service fails", () => assert.ok(has(fails({ "contact/index.html": goodForm.replace("forms.wi11iamson.ai/contact", "formspree.io/f/abc") }), /isn't our own receiver/)));
 test("form: a script that calls a form service fails", () => assert.ok(has(fails({}, { js: { "assets/x.js": "fetch('https://formspree.io/f/abc')" } }), /refers to a form service/)));
-test("form: without text/plain the no-JavaScript email is unreadable, so it fails", () => assert.ok(has(fails({ "contact/index.html": goodForm.replace(' enctype="text/plain"', "") }), /enctype="text\/plain"/)));
+test("form: a plain http action fails", () => assert.ok(has(fails({ "contact/index.html": goodForm.replace("https://forms", "http://forms") }), /isn't an https address/)));
 test("form: a field without a label fails", () => assert.ok(has(fails({ "contact/index.html": goodForm.replace('<label for="n">Name</label>', "") }), /name has no label/)));
+test("form: an email field that isn't type=email fails", () => assert.ok(has(fails({ "contact/index.html": goodForm.replace('type="email"', 'type="text"') }), /isn't type="email"/)));
 test("form: an optional message fails", () => assert.ok(has(fails({ "contact/index.html": goodForm.replace('name="message" required', 'name="message"') }), /message field isn't required/)));
-test("form: a form that doesn't say it opens the mail app fails", () => assert.ok(has(fails({ "contact/index.html": goodForm.replace("This opens a new email in your own mail app.", "Send us a note.") }), /mail app/)));
+// Jordan (Dec 21): "turn it from "products beta" to "products"". A choice the receiver doesn't know fails.
+test("form: an interest the receiver doesn't accept fails", () => assert.ok(has(fails({ "contact/index.html": goodForm.replace('value="Products"', 'value="Products beta"') }), /"Products beta" isn't one the receiver accepts/)));
+test("form: a spam trap people can tab to fails", () => assert.ok(has(fails({ "contact/index.html": goodForm.replace(' tabindex="-1"', "") }), /reached with the keyboard/)));
+test("form: a spam trap screen readers announce fails", () => assert.ok(has(fails({ "contact/index.html": goodForm.replace(' aria-hidden="true"', "") }), /hidden from screen readers/)));
 test("form: no privacy link fails", () => assert.ok(has(fails({ "contact/index.html": goodForm.replace('href="/privacy/#contact"', 'href="/about/"') }), /privacy notice/)));
 test("form: no plain email link beside it fails", () => assert.ok(has(fails({ "contact/index.html": goodForm.replace(/<a href="mailto[^]*$/, "") }), /plain email link/)));
-test("privacy: a notice that names a form service fails", () => assert.ok(has(fails({ "privacy/index.html": "<p>Your mail app. Messages go through Formspree.</p>" }), /names a form service/)));
-test("privacy: a form the notice doesn't explain fails", () => assert.ok(has(fails({ "contact/index.html": goodForm, "privacy/index.html": "<p>We read your email.</p>" }), /doesn't explain/)));
+const previewForm = goodForm.replace('action="https://forms.wi11iamson.ai/contact" method="post"', 'data-preview="true"').replace('<button type="submit">', '<button type="submit" disabled>');
+test("form: a preview form in a real build fails, and passes in a preview build", () => {
+  assert.ok(has(fails({ "contact/index.html": previewForm }), /preview form \(sends nothing\)/));
+  assert.deepEqual(fails({ "contact/index.html": previewForm }, { env: { CONTACT_FORM_PREVIEW: "1" } }).fails, []);
+});
+// review finding: a preview form with method="post" could send name and email without JavaScript
+test("form: a preview form that can post without JavaScript fails", () => {
+  const env = { CONTACT_FORM_PREVIEW: "1" };
+  assert.ok(has(fails({ "contact/index.html": previewForm.replace('data-preview="true"', 'action="#preview" method="post" data-preview="true"') }, { env }), /can post without JavaScript/));
+  assert.ok(has(fails({ "contact/index.html": previewForm.replace(" disabled>", ">") }, { env }), /button isn't disabled/));
+});
+test("privacy: a notice that names a form service fails", () => assert.ok(has(fails({ "privacy/index.html": "<p>Our own service keeps nothing. Messages go through Formspree.</p>" }), /names a form service/)));
+test("privacy: a notice that doesn't say the form keeps nothing fails", () => assert.ok(has(fails({ "privacy/index.html": "<p>We read your email.</p>" }), /keeps nothing/)));
 // review finding: the requests rule read only HTML, so a web font imported in a stylesheet slipped through
 test("requests: a stylesheet importing a font from another site fails", () => {
   assert.ok(has(fails({}, { js: { "assets/site.css": "@import url('https://fonts.googleapis.com/css2?family=X');" } }), /site.css: loads https:\/\/fonts.googleapis.com/));
@@ -73,14 +89,17 @@ test("requests: a preconnect to another site fails", () => assert.ok(has(fails({
 test("words: the retired word fails", () => assert.ok(has(fails({ "a/index.html": "<p>AI can feel scary</p>" }), /retired word/)));
 
 // the real site, built from src/
-test("the real site passes, and its contact form writes an email to our address", async () => {
-  const out = mkdtempSync(join(tmpdir(), "site-"));
-  try {
-    execFileSync("npx", ["eleventy", "--quiet", `--output=${out}`], { stdio: "pipe" });
-    const { readFileSync } = await import("node:fs");
-    const real = JSON.parse(readFileSync(new URL("../src/_data/site.json", import.meta.url)));
-    assert.deepEqual(checkBuilt(out, real).fails, []);
-    const contact = readFileSync(join(out, "contact/index.html"), "utf8");
-    assert.match(contact, new RegExp(`<form[^>]*action="mailto:${real.contactEmail}`));
-  } finally { rmSync(out, { recursive: true }); }
-});
+for (const [label, env] of [["form off", {}], ["form in preview", { CONTACT_FORM_PREVIEW: "1" }]]) {
+  test(`the real site passes with the ${label}`, async () => {
+    const out = mkdtempSync(join(tmpdir(), "site-"));
+    try {
+      execFileSync("npx", ["eleventy", "--quiet", `--output=${out}`], { env: { ...process.env, ...env }, stdio: "pipe" });
+      const { readFileSync } = await import("node:fs");
+      const real = JSON.parse(readFileSync(new URL("../src/_data/site.json", import.meta.url)));
+      assert.deepEqual(checkBuilt(out, real, env).fails, []);
+      const contact = readFileSync(join(out, "contact/index.html"), "utf8");
+      assert.equal(/<form\b/.test(contact), label !== "form off", "form shows only when on");
+      assert.ok(!/Products beta/.test(contact), "the choice reads Products");
+    } finally { rmSync(out, { recursive: true }); }
+  });
+}

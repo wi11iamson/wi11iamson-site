@@ -1,13 +1,19 @@
-// Contact form (src/contact.njk). There is no form service: the form writes an email in the
-// visitor's own mail app, addressed to us, and nothing leaves the page until they press send there.
-// Without JavaScript the browser does the same from the form's mailto action (fields as name=value
-// lines). With it, the email reads as a note. Nothing is stored: no cookies, no browser storage.
+// Contact form (src/contact.njk). It posts to our own receiver (services/contact), which emails it
+// to us and keeps nothing. Without JavaScript the form posts normally and the receiver sends the
+// visitor to /contact/thanks/. With it, the note is sent in the background and the answer is shown
+// here (a form-encoded post, so the browser needs no extra permission check first). Nothing is stored in the browser: no cookies, no local storage.
+// A preview build (data-preview) has no action and a disabled button in its HTML, so it can't
+// send even without this script; here its button is switched on and a press only says so.
 (function () {
   var form = document.getElementById("contact-form");
   if (!form) return;
-  var status = document.getElementById("cf-status");
-  var to = form.getAttribute("action").replace(/^mailto:/, "").split("?")[0];
-  var errorFor = null;
+  var status = document.getElementById("cf-status"), send = document.getElementById("cf-send");
+  var preview = form.getAttribute("data-preview") === "true";
+  if (preview) send.disabled = false;
+  if (!preview && (!window.fetch || !window.FormData)) return; // the plain post still works
+  var mail = document.getElementById("contact-mail");
+  var address = mail ? mail.textContent.trim() : "";
+  var sending = false, errorFor = null;
 
   function say(text, kind) {
     // cleared first, so the same message said twice is still announced
@@ -17,9 +23,10 @@
   }
   function linkError(field) {
     // the status line describes the field it's about, alongside the field's own hint
-    unlinkError();
+    if (errorFor && errorFor !== field) unlinkError();
+    if (!field) return;
     var ids = (field.getAttribute("aria-describedby") || "").split(" ").filter(Boolean);
-    field.setAttribute("aria-describedby", ids.concat("cf-status").join(" "));
+    if (ids.indexOf("cf-status") < 0) field.setAttribute("aria-describedby", ids.concat("cf-status").join(" "));
     errorFor = field;
   }
   function unlinkError() {
@@ -32,9 +39,10 @@
     // every field is marked, so one fixed since the last try loses its mark
     var fields = form.querySelectorAll("input[required], textarea[required]"), first = null;
     for (var i = 0; i < fields.length; i++) {
-      var bad = !fields[i].value.trim();
-      fields[i].setAttribute("aria-invalid", bad ? "true" : "false");
-      if (bad && !first) first = fields[i];
+      var f = fields[i], v = f.value.trim();
+      var bad = !v || (f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+      f.setAttribute("aria-invalid", bad ? "true" : "false");
+      if (bad && !first) first = f;
     }
     return first;
   }
@@ -42,21 +50,38 @@
     var l = form.querySelector('label[for="' + f.id + '"]');
     return l ? l.textContent.replace(/\s+/g, " ").trim() : "This field";
   }
-  function value(name) {
-    var f = form.elements[name];
-    return f ? String(f.value || "").trim() : "";
-  }
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
+    if (sending) return;
     var problem = problems();
-    if (problem) { linkError(problem); say(label(problem) + " is needed.", "error"); problem.focus(); return; }
+    if (problem) {
+      linkError(problem);
+      say(problem.type === "email" && problem.value.trim() ? "Check the email address." : label(problem) + " is needed.", "error");
+      problem.focus();
+      return;
+    }
     unlinkError();
-    var name = value("name"), company = value("company"), interest = value("interest"), message = value("message");
-    var subject = "One task" + (company ? ", " + company : "") + (interest && interest !== "Not sure" ? " (" + interest + ")" : "");
-    var body = message + "\n\n" + name + (company ? "\n" + company : "") + "\nInterested in: " + interest + "\n";
-    // mail apps expect CRLF line breaks in a mailto body (RFC 6068)
-    window.location.href = "mailto:" + to + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body).replace(/%0A/g, "%0D%0A");
-    say("Your mail app should open with the note ready to send. If it didn't, copy the address below and paste your note into an email.", "done");
+    if (preview) { say("Preview only: nothing was sent.", "done"); return; }
+    sending = true;
+    send.setAttribute("aria-disabled", "true");
+    say("Sending…");
+    fetch(form.action, { method: "POST", body: new URLSearchParams(new FormData(form)), headers: { Accept: "application/json" } })
+      .then(function (r) {
+        if (r.ok) { form.reset(); say("Thanks. Your note is on its way to us.", "done"); return; }
+        if (r.status === 429) { say("We've had several notes from you just now. Try again in a few minutes, or email " + address + ".", "error"); return; }
+        if (r.status === 422) {
+          return r.json().then(function (j) {
+            var f = j && j.fields && j.fields.indexOf("email") >= 0 ? document.getElementById("cf-email") : null;
+            if (f) { f.setAttribute("aria-invalid", "true"); linkError(f); f.focus(); }
+            say(f ? "Check the email address." : "Check the form and try again.", "error");
+          });
+        }
+        throw new Error("status " + r.status);
+      })
+      .catch(function () {
+        say("That didn't go through. You can email " + (address || "us") + " instead.", "error");
+      })
+      .then(function () { sending = false; send.removeAttribute("aria-disabled"); });
   });
 })();

@@ -4,11 +4,12 @@
 //  requests   no page or stylesheet loads a script, stylesheet, font, image or frame from another site,
 //             or opens a connection to one (preconnect, dns-prefetch)
 //  storage    no script sets cookies or uses browser storage or beacons
-//  form       no form service: the contact form writes an email to our address in the visitor's mail
-//             app (also without JavaScript), every field has a label, it says what it does, links the
-//             privacy notice, and a plain email link sits beside it
-//  privacy    the privacy notice explains the mail-app form and names no form service; no page or
-//             script calls one
+//  form       the contact form posts only to our own receiver over https (no form service), every
+//             field has a label, its choices match what the receiver accepts, the spam trap is hidden
+//             from people, the privacy link and a plain email link are there, and a preview form
+//             never ships in a real build and can't post even without JavaScript
+//  privacy    the privacy notice says the form goes through our own service that keeps nothing, and
+//             names no form service; no page or script calls one
 //  words      no page uses the word the brand rules retire
 // Usage: node scripts/check-legal.mjs _site   (exit 1 on any failure)
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -29,12 +30,22 @@ function walk(d, out = []) {
 const text = (html) => html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<style[\s\S]*?<\/style>/g, " ").replace(/<[^>]+>/g, " ");
 const attr = (tag, name) => (tag.match(new RegExp(`\\s${name}="([^"]*)"`)) || [])[1];
 
+// the interest choices the receiver accepts (services/contact/server.mjs), read from its source
+function receiverInterests() {
+  try {
+    const src = readFileSync(new URL("../services/contact/server.mjs", import.meta.url), "utf8");
+    return JSON.parse((src.match(/export const INTERESTS = (\[[^\]]*\])/) || [])[1].replace(/'/g, '"'));
+  } catch { return null; }
+}
+
 export function checkBuilt(root, site, env = {}) {
   const fails = [], warns = [];
   const files = walk(root);
   const pages = files.filter((f) => f.endsWith(".html"));
   const siteHost = new URL(site.url).host;
   const formPages = [];
+  const ownHosts = new Set(site.contactEndpointHosts || []);
+  const interests = env.RECEIVER_INTERESTS || receiverInterests();
   let drafts = 0, confirms = 0;
 
   for (const file of pages) {
@@ -64,15 +75,26 @@ export function checkBuilt(root, site, env = {}) {
     for (const m of html.matchAll(/url\((['"]?)(https?:)?\/\/[^)]+\)/g)) fails.push(`${name}: inline style loads ${m[0]}`);
     for (const m of html.matchAll(/<script\b(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)) if (STORAGE.test(m[1])) fails.push(`${name}: inline script uses ${m[1].match(STORAGE)[0]}`);
 
-    // form: no form service; the form writes an email to our own address in the visitor's mail app
+    // form: posts only to our own receiver (services/contact) over https, never a form service
     const forms = [...html.matchAll(/<form\b[^>]*>[\s\S]*?<\/form>/g)].map((m) => m[0]);
     for (const form of forms) {
       formPages.push(name);
       const open = form.match(/<form\b[^>]*>/)[0];
-      const action = (attr(open, "action") || "").replace(/&amp;/g, "&");
-      const to = action.startsWith("mailto:") ? decodeURIComponent(action.slice(7).split("?")[0]) : "";
-      if (to !== site.contactEmail) fails.push(`${name}: form sends to ${action || "(no action)"}; it must write an email to ${site.contactEmail}, with no form service`);
-      if (!/method="post"/i.test(open) || !/enctype="text\/plain"/i.test(open)) fails.push(`${name}: form needs method="post" and enctype="text/plain" so it still writes a readable email without JavaScript`);
+      const action = attr(open, "action") || "";
+      const preview = /data-preview="true"/.test(open);
+      if (preview) {
+        if (env.CONTACT_FORM_PREVIEW !== "1") fails.push(`${name}: a preview form (sends nothing) is in a real build`);
+        // a preview must not send even without JavaScript: no action, no post, the button off in the HTML
+        if (action || /method=/i.test(open)) fails.push(`${name}: a preview form has an action or method, so it can post without JavaScript`);
+        const button = (form.match(/<button\b[^>]*type="submit"[^>]*>/) || [""])[0];
+        if (!/\sdisabled\b/.test(button)) fails.push(`${name}: a preview form's send button isn't disabled in the HTML`);
+      } else {
+        let host = "";
+        try { const u = new URL(action); host = u.protocol === "https:" ? u.host : ""; } catch { /* not absolute */ }
+        if (!host) fails.push(`${name}: form action ${action || "(none)"} isn't an https address`);
+        else if (!ownHosts.has(host)) fails.push(`${name}: form posts to ${host}, which isn't our own receiver (contactEndpointHosts)`);
+        if (!/method="post"/i.test(open)) fails.push(`${name}: form doesn't use method="post"`);
+      }
       for (const f of form.matchAll(/<(input|textarea|select)\b[^>]*>/g)) {
         const tag = f[0], type = attr(tag, "type") || "";
         if (["hidden", "submit", "button"].includes(type)) continue;
@@ -80,12 +102,25 @@ export function checkBuilt(root, site, env = {}) {
         const wrapped = type === "radio" || type === "checkbox";
         if (!wrapped && !(id && form.includes(`for="${id}"`))) fails.push(`${name}: form field ${attr(tag, "name") || tag} has no label`);
       }
-      const message = (form.match(/<textarea\b[^>]*name="message"[^>]*>/) || [])[0];
-      if (!message) fails.push(`${name}: form has no message field`);
-      else if (!/\srequired\b/.test(message)) fails.push(`${name}: form message field isn't required`);
-      if (/type="password"|name="(card|cc|ssn)/i.test(form)) fails.push(`${name}: form asks for a secret`);
+      for (const field of ["name", "email", "message"]) {
+        const tag = (form.match(new RegExp(`<(?:input|textarea)\\b[^>]*name="${field}"[^>]*>`)) || [])[0];
+        if (!tag) fails.push(`${name}: form has no ${field} field`);
+        else if (!/\srequired\b/.test(tag)) fails.push(`${name}: form ${field} field isn't required`);
+      }
+      const email = (form.match(/<input\b[^>]*name="email"[^>]*>/) || [""])[0];
+      if (email && attr(email, "type") !== "email") fails.push(`${name}: form email field isn't type="email"`);
+      // the receiver refuses any interest it doesn't know, so the two lists must match
+      const choices = [...form.matchAll(/<input\b[^>]*name="interest"[^>]*value="([^"]*)"/g)].map((m) => m[1]);
+      if (interests) for (const c of choices) if (!interests.includes(c)) fails.push(`${name}: interest "${c}" isn't one the receiver accepts (${interests.join(", ")})`);
+      const trap = form.match(/<div[^>]*class="[^"]*w11-trap[^"]*"[^>]*>[\s\S]*?<\/div>/);
+      const trapInput = trap && (trap[0].match(/<input\b[^>]*name="_gotcha"[^>]*>/) || [])[0];
+      if (!trapInput) fails.push(`${name}: form has no hidden spam trap (_gotcha)`);
+      else {
+        if (!/aria-hidden="true"/.test(trap[0])) fails.push(`${name}: spam trap isn't hidden from screen readers`);
+        if (!/tabindex="-1"/.test(trapInput)) fails.push(`${name}: spam trap can be reached with the keyboard`);
+        if (!/autocomplete="off"/.test(trapInput)) fails.push(`${name}: spam trap can be filled by autofill`);
+      }
       if (!/href="[^"]*privacy\/[^"]*"/.test(form)) fails.push(`${name}: form doesn't link to the privacy notice`);
-      if (!/mail app/i.test(text(form))) fails.push(`${name}: form doesn't say it opens the visitor's mail app`);
       if (!new RegExp(`<a\\b[^>]*href="mailto:${site.contactEmail.replace(/[.]/g, "\\.")}`).test(html.replace(form, ""))) fails.push(`${name}: form page has no plain email link beside the form`);
     }
 
@@ -115,7 +150,7 @@ export function checkBuilt(root, site, env = {}) {
     const notice = text(readFileSync(privacyFile, "utf8"));
     const service = notice.match(FORM_SERVICES);
     if (service) fails.push(`privacy notice names a form service (${service[0]}), but the site uses none`);
-    if (formPages.length && !/mail app/i.test(notice)) fails.push("privacy notice doesn't explain that the form writes an email in the visitor's mail app");
+    if (!/our own/i.test(notice) || !/keeps? nothing|stores? nothing/i.test(notice)) fails.push("privacy notice doesn't say the form goes through our own service, which keeps nothing");
   }
   for (const file of files.filter((f) => /\.(html|js)$/.test(f))) {
     const m = readFileSync(file, "utf8").match(FORM_SERVICES_HOSTS);
