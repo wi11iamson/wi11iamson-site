@@ -22,3 +22,13 @@ Working choices, each easy to change.
 8. **Kept out of search engines** until launch (`launched`), and the deploy is blocked until the contact address is confirmed.
 10. **Trust page as commitments**, not claims: what every engagement starts from, with the specifics given in writing per customer.
 9. **Plain `wi11iamson`** as the name everywhere, with no "ai" descriptor.
+
+## Alignment pass (Dec 21, 2026)
+
+Two-way door, from an independent layout review rendered in WebKit at 320 to 1920.
+
+1. **Phone header in two rows**: the logo with Contact beside it, then the links (Contact stays in the main nav; it is placed top right on phones).
+2. **Glyph-led list rows share one indent per breakpoint, on a grid line**: mark on columns 1 and 2 and words from column 3 below 820px, columns 1 to 3 and words from column 4 below 560px. Lights centre on the title's first line.
+3. **Two-column lists without glyphs stack the title above its words** across the reading column (Contact, Workshops).
+4. **Headings balance** (`text-wrap: balance` on h3 too); closing titles keep their last two words together (`keepLast` filter, a no-break space; no wording changed).
+5. **Every blue band's art sits on columns 9 to 12**; the About name band reads from the top at a lead's measure; the 404 buttons sit under the lead.

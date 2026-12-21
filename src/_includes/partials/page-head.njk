@@ -4,6 +4,7 @@
    <p class="w11-label">{{ headLabel | safe }}</p>
    <h1 class="w11-title">{{ headTitle }}</h1>
    {% if headLead %}<p class="w11-lead-xl">{{ headLead }}</p>{% endif %}
+   {% if headActions %}<div class="w11-actions">{{ headActions | safe }}</div>{% endif %}
   </div>
   <div class="w11-page-field">{% dotField 7 %}</div>
  </div>

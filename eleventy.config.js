@@ -31,6 +31,13 @@ export default function (eleventyConfig) {
     dotMorph({ size, sets, play: "pick", id, cls }));
   eleventyConfig.addShortcode("glyph", (name, label = "") => `<span class="w11-glyph-box">${dotGlyph(String(name), { label })}</span>`);
 
+  // A short headline keeps its last two words together, so no word sits alone on the last line
+  // (text-wrap: balance can't help when the two ways to break are equally ragged).
+  eleventyConfig.addFilter("keepLast", (text) => {
+    const words = String(text ?? "").trim().split(/ +/);
+    return words.length < 3 ? words.join(" ") : words.slice(0, -1).join(" ") + "\u00a0" + words[words.length - 1];
+  });
+
   // The wordmark, inline: lowercase, mono, only the two ones in wi11 blue.
   eleventyConfig.addShortcode("wm", () =>
     '<span class="w11-wordmark w11-inline"><span aria-hidden="true">wi<b>11</b>iamson</span><span class="w11-visually-hidden">williamson</span></span>');
