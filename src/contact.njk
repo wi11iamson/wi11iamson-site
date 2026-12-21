@@ -20,7 +20,11 @@ headLead: The piece of work that takes more time than it should. You'll get a re
 {%- if contactForm.on %}
    <p class="w11-label">Write to us</p>
    <h2 id="form-title" class="w11-visually-hidden">Send us a note</h2>
-   <form class="w11-form" id="contact-form" action="{{ contactForm.endpoint }}" method="post"{% if contactForm.preview %} data-preview="true"{% endif %} novalidate>
+   {%- if contactForm.preview %}
+   <form class="w11-form" id="contact-form" data-preview="true" novalidate>
+{%- else %}
+   <form class="w11-form" id="contact-form" action="{{ contactForm.endpoint }}" method="post" novalidate>
+{%- endif %}
     <div class="w11-field">
      <label for="cf-name">Your name</label>
      <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120">
@@ -49,7 +53,7 @@ headLead: The piece of work that takes more time than it should. You'll get a re
     <div class="w11-trap" aria-hidden="true"><label for="cf-gotcha">Leave this empty</label><input id="cf-gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off"></div>
     <input type="hidden" name="_subject" value="wi11iamson.ai: one task">
     <p class="w11-form-note" id="cf-note">We use what you send only to reply. It reaches us through our form provider, {{ contactForm.provider }}. See the <a href="/privacy/#contact">privacy notice</a>.</p>
-    <p class="w11-actions"><button type="submit" class="w11-btn w11-btn--primary" id="cf-send" aria-describedby="cf-note">Send</button></p>
+    <p class="w11-actions"><button type="submit" class="w11-btn w11-btn--primary" id="cf-send" aria-describedby="cf-note"{% if contactForm.preview %} disabled{% endif %}>Send</button></p>
     <p class="w11-form-status" id="cf-status" role="status" aria-live="polite"></p>
    </form>
    <p class="w11-contact-alt">Prefer email? <a class="w11-address-sm" id="contact-mail" href="mailto:{{ site.contactEmail }}?subject=One%20task">{{ site.contactEmail }}</a></p>

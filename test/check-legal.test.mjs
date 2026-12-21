@@ -63,11 +63,25 @@ test("form: a spam trap people can tab to fails", () => assert.ok(has(fails({ "c
 test("form: a spam trap screen readers announce fails", () => assert.ok(has(fails({ "contact/index.html": goodForm.replace(' aria-hidden="true"', "") }), /hidden from screen readers/)));
 test("form: no privacy link fails", () => assert.ok(has(fails({ "contact/index.html": goodForm.replace('href="/privacy/#contact"', 'href="/about/"') }), /privacy notice/)));
 test("form: no email fallback fails", () => assert.ok(has(fails({ "contact/index.html": goodForm.replace(/<a href="mailto[^]*$/, "") }), /email fallback/)));
+const previewForm = goodForm.replace('action="https://formspree.io/f/abc" method="post"', 'data-preview="true"').replace("</form>", '<button type="submit" disabled>Send</button></form>');
 test("form: a preview form in a real build fails, and passes in a preview build", () => {
-  const page = { "contact/index.html": goodForm.replace('action="https://formspree.io/f/abc"', 'action="#preview" data-preview="true"') };
-  assert.ok(has(fails(page), /preview form/));
-  assert.equal(fails(page, { env: { CONTACT_FORM_PREVIEW: "1" } }).fails.length, 0);
+  const page = { "contact/index.html": previewForm };
+  assert.ok(has(fails(page), /preview form \(sends nothing\)/));
+  assert.deepEqual(fails(page, { env: { CONTACT_FORM_PREVIEW: "1" } }).fails, []);
 });
+// review finding: a preview form with method="post" sent name and email to the preview host without JavaScript
+test("form: a preview form that can post without JavaScript fails", () => {
+  const env = { CONTACT_FORM_PREVIEW: "1" };
+  assert.ok(has(fails({ "contact/index.html": previewForm.replace('data-preview="true"', 'action="#preview" method="post" data-preview="true"') }, { env }), /can post without JavaScript/));
+  assert.ok(has(fails({ "contact/index.html": previewForm.replace(" disabled>", ">") }, { env }), /button isn't disabled/));
+});
+// review finding: the requests rule read only HTML, so a web font imported in a stylesheet slipped through
+test("requests: a stylesheet importing a font from another site fails", () => {
+  assert.ok(has(fails({}, { js: { "assets/site.css": "@import url('https://fonts.googleapis.com/css2?family=X');" } }), /site.css: loads https:\/\/fonts.googleapis.com/));
+  assert.ok(has(fails({}, { js: { "assets/a.css": "body{background:url(https://cdn.example/bg.png)}" } }), /from another site/));
+  assert.equal(fails({}, { js: { "assets/b.css": "@font-face{src:url(\"fonts/x.woff2\")}" } }).fails.length, 0);
+});
+test("requests: a preconnect to another site fails", () => assert.ok(has(fails({ "a/index.html": '<link rel="preconnect" href="https://fonts.gstatic.com">' }), /from another site/)));
 test("privacy: form on but provider not named fails", () => {
   assert.ok(has(fails({ "contact/index.html": goodForm, "privacy/index.html": "<p>Nothing</p>" }), /doesn't name the form provider/));
 });
@@ -86,6 +100,7 @@ for (const [label, env] of [["form off", {}], ["form in preview", { CONTACT_FORM
       assert.deepEqual(r.fails, []);
       const contact = readFileSync(join(out, "contact/index.html"), "utf8");
       assert.equal(/<form\b/.test(contact), label !== "form off", "form shows only when on");
+      if (label !== "form off") assert.ok(!/<form[^>]*(action|method)=/.test(contact), "the preview form has no action or method");
     } finally { rmSync(out, { recursive: true }); }
   });
 }

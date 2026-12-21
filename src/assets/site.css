@@ -245,9 +245,14 @@ html:not(.w11-js) .w11-finder-controls:not(.is-ready){display:none}
 .w11-address-sm{font-family:var(--font-family-mono);display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 
 /* ---------- legal row in the footer ---------- */
-.w11 .w11-footer-legal{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 var(--space-6);
+/* the same 12 columns as the row above: the line on 1 to 6, the links from column 7, under the footer nav */
+.w11 .w11-footer-legal{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--w11-gap);row-gap:0;align-items:center;
   margin-top:var(--space-8);padding-top:var(--space-4);border-top:1px solid var(--semantic-border-default)}
-.w11 .w11-footer-meta{margin:0}
+.w11 .w11-footer-meta{margin:0;grid-column:1 / 7}
+.w11 .w11-footer-legal-links{grid-column:7 / 13}
+@media(max-width:820px){.w11 .w11-footer-legal > *{grid-column:1 / -1}}
+.w11 .w11-btn[aria-disabled="true"]{opacity:.7;cursor:progress}
+.w11 .w11-btn:disabled{opacity:.5;cursor:not-allowed}
 .w11-footer-legal-links{display:flex;gap:0 var(--space-6);flex-wrap:wrap}
 .w11-footer-legal-links a{display:inline-flex;align-items:center;min-height:44px}
 

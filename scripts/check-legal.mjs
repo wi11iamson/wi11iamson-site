@@ -1,11 +1,12 @@
 // Checks the built site against what the privacy notice and the footer promise.
 //  footer     every page has the Legal footer links (privacy, terms, accessibility)
 //  review     legal drafts and "To confirm" notes: a warning before launch, a failure once launched
-//  requests   no page loads a script, stylesheet, font, image or frame from another site
+//  requests   no page or stylesheet loads a script, stylesheet, font, image or frame from another site,
+//             or opens a connection to one (preconnect, dns-prefetch)
 //  storage    no script sets cookies or uses browser storage or beacons
 //  form       the contact form posts only to the configured provider, every field has a label,
 //             the spam trap is hidden from people, the privacy link and the email fallback are there,
-//             and a preview form never ships in a real build
+//             and a preview form never ships in a real build and can't post even without JavaScript
 //  privacy    the privacy notice names the form provider while the form is on
 //  words      no page uses the word the brand rules retire
 // Usage: node scripts/check-legal.mjs _site   (exit 1 on any failure)
@@ -51,7 +52,7 @@ export function checkBuilt(root, site, env = {}) {
     // requests: anything the browser fetches by itself
     for (const m of html.matchAll(/<(script|link|img|iframe|source|video|audio|embed|object)\b[^>]*>/g)) {
       const tag = m[0];
-      if (m[1] === "link" && !/rel="(stylesheet|preload|icon|apple-touch-icon|modulepreload|manifest)"/.test(tag)) continue;
+      if (m[1] === "link" && !/rel="(stylesheet|preload|icon|apple-touch-icon|modulepreload|manifest|preconnect|dns-prefetch|prefetch|prerender)"/.test(tag)) continue;
       const url = attr(tag, "src") || attr(tag, "href") || attr(tag, "data") || "";
       if (/^(https?:)?\/\//.test(url)) {
         const host = new URL(url, site.url).host;
@@ -69,13 +70,17 @@ export function checkBuilt(root, site, env = {}) {
       const preview = /data-preview="true"/.test(open);
       if (preview || action === "#preview") {
         if (env.CONTACT_FORM_PREVIEW !== "1") fails.push(`${name}: a preview form (sends nothing) is in a real build`);
+        // a preview must not send even without JavaScript: no action, no post, the button off in the HTML
+        if (action || /method=/i.test(open)) fails.push(`${name}: a preview form has an action or method, so it can post without JavaScript`);
+        const button = (form.match(/<button\b[^>]*type="submit"[^>]*>/) || [""])[0];
+        if (!/\sdisabled\b/.test(button)) fails.push(`${name}: a preview form's send button isn't disabled in the HTML`);
       } else {
         let host = "";
         try { const u = new URL(action); host = u.protocol === "https:" ? u.host : ""; } catch { /* not absolute */ }
         if (!host) fails.push(`${name}: form action ${action || "(none)"} isn't an https address`);
         else if (!allowed.has(host)) fails.push(`${name}: form posts to ${host}, which isn't in contactForm.allowedHosts`);
       }
-      if (!/method="post"/i.test(open)) fails.push(`${name}: form doesn't use method="post"`);
+      if (!preview && action !== "#preview" && !/method="post"/i.test(open)) fails.push(`${name}: form doesn't use method="post"`);
       for (const f of form.matchAll(/<(input|textarea|select)\b[^>]*>/g)) {
         const tag = f[0], type = attr(tag, "type") || "";
         if (["hidden", "submit", "button"].includes(type)) continue;
@@ -104,6 +109,15 @@ export function checkBuilt(root, site, env = {}) {
 
     // words
     if (RETIRED.test(text(html))) fails.push(`${name}: uses a retired word ("${text(html).match(RETIRED)[0]}")`);
+  }
+
+  // requests from stylesheets: an @import or url() to another site is how web fonts leak
+  for (const file of files.filter((f) => f.endsWith(".css"))) {
+    const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const m of css.matchAll(/(?:@import\s+(?:url\()?|url\()\s*['"]?((?:https?:)?\/\/[^'")\s]+)/g)) {
+      const host = new URL(m[1], site.url).host;
+      if (host !== siteHost) fails.push(`${relative(root, file)}: loads ${m[1]} from another site`);
+    }
   }
 
   // storage in scripts
