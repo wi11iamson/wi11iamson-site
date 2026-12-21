@@ -44,4 +44,4 @@ npm run preview    # writes _preview/, a copy with relative links for private pr
 
 ## Hosting
 
-GitHub Pages, built by the workflow in `.github/workflows/pages.yml` (Settings > Pages > Source: GitHub Actions). The site makes no third-party requests: fonts are self-hosted from `@fontsource`, and there are no cookies, forms or analytics. A custom domain is added later with a `CNAME` file in `src/static/` and a DNS change.
+GitHub Pages, built by the workflow in `.github/workflows/pages.yml` (Settings > Pages > Source: GitHub Actions). The site makes no third-party requests: fonts are self-hosted from `@fontsource`, and there are no cookies, forms or analytics. The custom domain, wi11iamson.ai, is set in Settings > Pages > Custom domain, with DNS at the registrar: four A records and four AAAA records for the apex, and a `www` CNAME to wi11iamson.github.io. A workflow-published site ignores a `CNAME` file, so there isn't one.

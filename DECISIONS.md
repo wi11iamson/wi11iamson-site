@@ -3,6 +3,7 @@
 Two-way door choices, newest first. One line each: date, who (agent id or person), the choice, why.
 
 - 2026-12-21, claude (builder, for jordan): Replaced the resume site with the wi11iamson website, at Jordan's word ("Just replace the existing wi11iamson-site repo"). The resume is kept on the `resume-site` branch. The custom domain is left out until Jordan picks one.
+- 2026-12-21, jordan: Pages source set to GitHub Actions; the site's address will be wi11iamson.ai.
 - 2026-12-20, claude (operating plan session, for jordan): Added AGENTS.md, CLAUDE.md, CODEOWNERS, a pull request template and a grounding card, per Stage 0 of the wi11iamson operating plan.
 
 ## The site's first build (Dec 20, 2026)
