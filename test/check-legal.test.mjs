@@ -19,19 +19,23 @@ const goodForm = `<form id="contact-form" action="https://forms.wi11iamson.ai/co
 <p>See the <a href="/privacy/#contact">privacy notice</a>.</p><button type="submit">Send</button></form>
 <a href="mailto:hello@wi11iamson.ai">hello@wi11iamson.ai</a>`;
 
-function build(pages, js = {}) {
+function build(pages, js) {
+  js = js || {};
   const dir = mkdtempSync(join(tmpdir(), "legal-"));
   const all = { "index.html": "<p>Home</p>", "privacy/index.html": "<p>The form goes to our own small service, which emails it to us and keeps nothing.</p>", ...pages };
+  const listed = Object.keys(all).filter((p) => p.endsWith(".html") && !/^404|thanks/.test(p)).map((p) => `- [x](https://wi11iamson.ai/${p.replace(/index\.html$/, "")})`).join("\n");
+  const llms = js && "llms.txt" in js ? js["llms.txt"] : `# wi11iamson\n\n> Summary.\n\nEmail hello@wi11iamson.ai.\n\n${listed}\n`;
   for (const [p, body] of Object.entries(all)) {
     mkdirSync(join(dir, p, ".."), { recursive: true });
     writeFileSync(join(dir, p), `<html lang="en"><body>${body}${p.includes("nofooter") ? "" : footer}</body></html>`);
   }
-  for (const [p, body] of Object.entries(js)) { mkdirSync(join(dir, p, ".."), { recursive: true }); writeFileSync(join(dir, p), body); }
+  writeFileSync(join(dir, "llms.txt"), llms);
+  for (const [p, body] of Object.entries(js)) { if (p === "llms.txt") continue; mkdirSync(join(dir, p, ".."), { recursive: true }); writeFileSync(join(dir, p), body); }
   return dir;
 }
 function fails(pages, opts = {}) {
   const dir = build(pages, opts.js);
-  try { return checkBuilt(dir, { ...site, ...opts.site }, opts.env || {}); } finally { rmSync(dir, { recursive: true }); }
+  try { return checkBuilt(dir, { ...site, ...opts.site }, opts.env || {}, opts.check || {}); } finally { rmSync(dir, { recursive: true }); }
 }
 const has = (r, re) => r.fails.some((f) => re.test(f));
 
@@ -103,3 +107,21 @@ for (const [label, env] of [["form off", {}], ["form in preview", { CONTACT_FORM
     } finally { rmSync(out, { recursive: true }); }
   });
 }
+
+// Jordan (Dec 21): add llms.txt. These keep it plain, in step with the pages and public-only.
+const llmsWith = (text) => fails({}, { js: { "llms.txt": text } });
+const okLlms = "# wi11iamson\n\n> Summary.\n\nEmail hello@wi11iamson.ai.\n\n- [P](https://wi11iamson.ai/privacy/)\n- [H](https://wi11iamson.ai/)\n";
+test("llms.txt: a good one passes", () => assert.deepEqual(llmsWith(okLlms).fails, []));
+test("llms.txt: missing fails", () => {
+  const dir = build({}); rmSync(join(dir, "llms.txt"));
+  try { assert.ok(has(checkBuilt(dir, site), /no llms.txt/)); } finally { rmSync(dir, { recursive: true }); }
+});
+test("llms.txt: HTML escaping in plain text fails (the first build had &#39;)", () => assert.ok(has(llmsWith(okLlms.replace("Summary.", "Doesn&#39;t.")), /holds HTML/)));
+test("llms.txt: a price fails", () => assert.ok(has(llmsWith(okLlms + "Workshops from $3,500.\n"), /mentions "\$3"/)));
+test("llms.txt: internal work fails", () => assert.ok(has(llmsWith(okLlms + "See our runbook.\n"), /mentions "runbook"/)));
+test("llms.txt: a person's name fails", () => assert.ok(has(llmsWith(okLlms + "Run by Jordan.\n"), /mentions "Jordan"/)));
+test("llms.txt: a product name that isn't public yet fails", () => assert.ok(has(fails({}, { js: { "llms.txt": okLlms + "Try Widget.\n" }, check: { hiddenNames: ["Widget"] } }), /isn't public yet/)));
+test("llms.txt: a link to a page that doesn't exist fails", () => assert.ok(has(llmsWith(okLlms + "- [X](https://wi11iamson.ai/pricing-sheet/)\n"), /isn't a page/)));
+test("llms.txt: a link off the site fails", () => assert.ok(has(llmsWith(okLlms + "- [X](https://example.com/)\n"), /links off the site/)));
+test("llms.txt: a public page it doesn't list fails", () => assert.ok(has(llmsWith(okLlms.replace("- [P](https://wi11iamson.ai/privacy/)\n", "")), /doesn't list privacy/)));
+test("llms.txt: no contact address fails", () => assert.ok(has(llmsWith(okLlms.replace("hello@wi11iamson.ai", "us")), /doesn't give hello@/)));

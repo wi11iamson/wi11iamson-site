@@ -10,6 +10,8 @@
 //             never ships in a real build and can't post even without JavaScript
 //  privacy    the privacy notice says the form goes through our own service that keeps nothing, and
 //             names no form service; no page or script calls one
+//  llms.txt   the summary for AI agents exists, is plain text, links every public page and only
+//             real ones, gives the contact address, and names nothing internal, no prices or people
 //  words      no page uses the word the brand rules retire
 // Usage: node scripts/check-legal.mjs _site   (exit 1 on any failure)
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -20,6 +22,8 @@ const LEGAL = ["/privacy/", "/terms/", "/accessibility/"];
 const STORAGE = /\b(document\.cookie|localStorage|sessionStorage|indexedDB|sendBeacon)\b/;
 const RETIRED = /\bscary\b/i;
 // form services: Jordan's word (Dec 21) was that we don't need one, so naming or calling one fails
+// what llms.txt must never say: prices, people, and the names of internal work
+const LLMS_BANNED = /\$\s?\d|\b(jordan|runbook|backlog|bootstrap|monorepo|pricing|price[sd]?|internal|marge|idc|optum|unitedhealth|confidential)\b/i;
 const FORM_SERVICES = /\b(formspree|web3forms|usebasin|basin forms|getform|forminit|formspark|formsubmit|formkeep|netlify forms|jotform|typeform|tally\.so)\b/i;
 const FORM_SERVICES_HOSTS = /(formspree\.io|web3forms\.com|usebasin\.com|getform\.io|forminit\.com|submit-form\.com|formsubmit\.co|formkeep\.com|jotform\.com|typeform\.com|tally\.so)/i;
 
@@ -38,7 +42,7 @@ function receiverInterests() {
   } catch { return null; }
 }
 
-export function checkBuilt(root, site, env = {}) {
+export function checkBuilt(root, site, env = {}, opts = {}) {
   const fails = [], warns = [];
   const files = walk(root);
   const pages = files.filter((f) => f.endsWith(".html"));
@@ -157,6 +161,34 @@ export function checkBuilt(root, site, env = {}) {
     if (m) fails.push(`${relative(root, file)}: refers to a form service (${m[0]}); the site uses none`);
   }
 
+  // llms.txt: a summary for AI agents, built from the public pages. It must stay in step with them
+  // and say nothing the public site doesn't (no prices, no people's names, nothing internal).
+  const llmsFile = files.find((f) => relative(root, f) === "llms.txt");
+  if (!llmsFile) fails.push("no llms.txt at the site root");
+  else {
+    const llms = readFileSync(llmsFile, "utf8");
+    if (!/^# wi11iamson\n/.test(llms)) fails.push("llms.txt doesn't start with '# wi11iamson'");
+    if (!/^> \S/m.test(llms)) fails.push("llms.txt has no one-line summary (a '>' line)");
+    if (/&#?\w+;|<\/?[a-z][^>]*>/i.test(llms)) fails.push("llms.txt holds HTML (an entity or a tag); it must be plain text");
+    if (!llms.includes(site.contactEmail)) fails.push(`llms.txt doesn't give ${site.contactEmail}`);
+    const internal = llms.match(LLMS_BANNED);
+    if (internal) fails.push(`llms.txt mentions "${internal[0]}", which isn't on the public site`);
+    for (const p of (opts.hiddenNames || [])) if (p && llms.toLowerCase().includes(p.toLowerCase())) fails.push(`llms.txt names "${p}", which isn't public yet`);
+    const linked = new Set();
+    for (const m of llms.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)) {
+      const u = new URL(m[1]);
+      if (u.host !== siteHost) { fails.push(`llms.txt links off the site: ${m[1]}`); continue; }
+      const t = join(root, u.pathname, u.pathname.endsWith("/") ? "index.html" : "");
+      if (!pages.includes(t)) fails.push(`llms.txt links to ${u.pathname}, which isn't a page`);
+      linked.add(t);
+    }
+    for (const p of pages) {
+      const rel = relative(root, p);
+      if (/^404\.html$|^contact[\\/]thanks[\\/]/.test(rel)) continue;
+      if (!linked.has(p)) fails.push(`llms.txt doesn't list ${rel}`);
+    }
+  }
+
   // review
   if (drafts || confirms) {
     const msg = `${drafts} legal page(s) marked draft, ${confirms} "To confirm" note(s): have them reviewed before launch`;
@@ -168,7 +200,13 @@ export function checkBuilt(root, site, env = {}) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = resolve(process.argv[2] || "_site");
   const site = JSON.parse(readFileSync(new URL("../src/_data/site.json", import.meta.url)));
-  const { fails, warns, pages } = checkBuilt(root, site, process.env);
+  // product names stay out of llms.txt until the site shows them (showProducts)
+  let hiddenNames = [];
+  try {
+    const products = JSON.parse(readFileSync(new URL("../src/_data/products.json", import.meta.url)));
+    if (!site.showProducts) hiddenNames = products.map((p) => p.name || p.title || "").filter(Boolean);
+  } catch { /* no product list */ }
+  const { fails, warns, pages } = checkBuilt(root, site, process.env, { hiddenNames });
   for (const w of warns) console.log(`warn  ${w}`);
   for (const f of fails) console.log(`FAIL  ${f}`);
   console.log(`legal and privacy: ${pages} pages checked, ${fails.length} failures, ${warns.length} warnings`);
