@@ -1,0 +1,26 @@
+{%- if closingBand %}
+<section class="w11-statement w11-closing-band" aria-labelledby="closing-title">
+ <div class="w11-wrap-wide w11-grid-12 w11-reveal">
+  <div class="w11-statement-text">
+   <p class="w11-label">Next step</p>
+   <h2 id="closing-title" class="w11-closing-band-title">{{ (closingTitle or "Start with one task.") | keepLast }}</h2>
+   <p class="w11-statement-body">{{ closingText or "Tell us about one piece of work that takes more time than it should. We'll help you find a small, safe way to try it." }}</p>
+   <a class="w11-btn w11-closing-band-btn" href="/contact/">{{ closingButton or "Talk about your work" }}</a>
+  </div>
+  <div class="w11-band-art">{% dotBand 7, 9 %}</div>
+ </div>
+</section>
+{%- else %}
+<section class="w11-space w11-rule w11-closing" aria-labelledby="closing-title">
+ <div class="w11-wrap-wide w11-split-xl w11-reveal">
+  <div>
+   <p class="w11-label">Next step</p>
+   <h2 id="closing-title" class="w11-title">{{ (closingTitle or "Start with one task.") | keepLast }}</h2>
+  </div>
+  <div>
+   <p class="w11-lead-xl">{{ closingText or "Tell us about one piece of work that takes more time than it should. We'll help you find a small, safe way to try it." }}</p>
+   <div class="w11-actions w11-actions-gap"><a class="w11-btn w11-btn--primary" href="/contact/">{{ closingButton or "Talk about your work" }}</a></div>
+  </div>
+ </div>
+</section>
+{%- endif %}

@@ -1,0 +1,93 @@
+---
+layout: layouts/base.njk
+finderScript: true
+closingBand: true
+closingTitle: Just start.
+closingText: Tell us about one piece of work that takes more time than it should. We'll help you find a small, safe way to try it.
+description: Practical help for any business to get the most out of its AI tools. Start small, on real work, with your people in charge.
+---
+<section class="w11-hero-editorial w11-hero-finder" aria-labelledby="hero-title">
+ <div class="w11-wrap-wide w11-grid-12">
+  <div class="w11-hero-text">
+   <h1 id="hero-title" class="w11-display w11-display--long">Where should your business start with AI?</h1>
+   <p class="w11-lead-xl">Practical help for any business to get the most out of its AI tools: start small, on real work, with your people in charge.</p>
+   <div class="w11-actions">
+    <a class="w11-btn w11-btn--primary" href="/contact/">Talk about your work</a>
+    <a class="w11-btn w11-btn--quiet w11-arrow" href="#how">See how a first task goes</a>
+   </div>
+  </div>
+
+  <div class="w11-finder" id="finder">
+   {% dotFrames finder.frames, 9, "finder-field" %}
+   <div class="w11-finder-out" id="finder-out" aria-live="polite" aria-atomic="true">
+    <h2 class="w11-label">Typical first tasks</h2>
+    <p class="w11-finder-hint">Pick a role or a tool you use, and the dots show where teams like yours often begin.</p>
+   </div>
+   <div class="w11-finder-controls">
+    <fieldset>
+     <legend class="w11-finder-q">Pick a role</legend>
+     <div class="w11-finder-roles">
+      <button type="button" class="w11-finder-btn" aria-pressed="false" data-key="front">Front office</button>
+      <button type="button" class="w11-finder-btn" aria-pressed="false" data-key="sales">Sales</button>
+      <button type="button" class="w11-finder-btn" aria-pressed="false" data-key="field">Field and crews</button>
+      <button type="button" class="w11-finder-btn" aria-pressed="false" data-key="owner">Owner</button>
+      <button type="button" class="w11-finder-btn" aria-pressed="false" data-key="finance">Finance</button>
+     </div>
+    </fieldset>
+    <div class="w11-finder-tool w11-field">
+     <label for="finder-tool">Or type a tool you already use</label>
+     <div class="w11-finder-row">
+      <input id="finder-tool" type="text" autocomplete="off" spellcheck="false" aria-describedby="finder-tool-hint">
+      <button type="button" class="w11-finder-btn w11-finder-go" id="finder-go">Show tasks</button>
+     </div>
+     <span class="w11-hint" id="finder-tool-hint">Your email, spreadsheet, chat or accounting tool</span>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="w11-space w11-rule" aria-labelledby="why-title">
+ <div class="w11-wrap-wide w11-split-xl w11-reveal">
+  <div><p class="w11-label">Why start now</p><h2 id="why-title" class="w11-h2xl">AI is already in the tools your team uses every day.</h2></div>
+  <p class="w11-lead-xl">The hard part is knowing where it helps, what it costs and where to begin. That is the part we help with.</p>
+ </div>
+</section>
+
+<section class="w11-space w11-panel" id="how" aria-labelledby="how-title">
+ <div class="w11-wrap-wide">
+  <div class="w11-split-xl w11-head-row w11-reveal">
+   <div><p class="w11-label">How a first task goes</p><h2 id="how-title" class="w11-h2xl">One task is enough to begin.</h2></div>
+   <p class="w11-lead-xl">Small enough to try on real work, without changing how your business runs.</p>
+  </div>
+  <ol class="w11-index w11-index--lights w11-steps-lit">
+   <li><span class="w11-lights w11-lights--lg" role="img" aria-label="Step 1 of 3"><i class="on new"></i><i></i><i></i></span><h3>Pick one task</h3><p>Something your team does every week, like one from the list above.</p></li>
+   <li><span class="w11-lights w11-lights--lg" role="img" aria-label="Step 2 of 3"><i class="on"></i><i class="on new"></i><i></i></span><h3>Try it on your own work</h3><p>With your own information, not a demo, in a small slice that's safe to try.</p></li>
+   <li><span class="w11-lights w11-lights--lg" role="img" aria-label="Step 3 of 3"><i class="on"></i><i class="on"></i><i class="on new"></i></span><h3>Keep what helps</h3><p>Drop what doesn't, and pick the next task when you're ready.</p></li>
+  </ol>
+ </div>
+</section>
+
+<section class="w11-space" aria-labelledby="ways-title">
+ <div class="w11-wrap-wide">
+  <div class="w11-head-row w11-reveal"><p class="w11-label">Two ways to start</p><h2 id="ways-title" class="w11-h2xl">Get help setting it up, or learn it by doing.</h2></div>
+  <div class="w11-pair w11-reveal">
+   <article>
+    {% glyph "build" %}
+    <span class="w11-endorse w11-endorse--service">advisory by {% wm %}</span>
+    <h3>Set up a first task with us.</h3>
+    <p>A done-with-you pilot on one piece of your work, using your own data.</p>
+    <a class="w11-arrow" href="/advisory/">How a pilot runs</a>
+   </article>
+   <article>
+    {% glyph "learn" %}
+    <span class="w11-endorse w11-endorse--service">workshops w/ {% wm %}</span>
+    <h3>Learn by trying it.</h3>
+    <p>A hands-on session where your team brings a real task and leaves with something to keep using.</p>
+    <a class="w11-arrow" href="/workshops/">What a workshop looks like</a>
+   </article>
+  </div>
+ </div>
+</section>
+
+{% include "partials/closing.njk" %}

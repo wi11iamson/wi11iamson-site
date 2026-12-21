@@ -1,0 +1,61 @@
+---
+layout: layouts/base.njk
+title: About
+description: wi11iamson is a tech company for your everyday business, not for the sake of tech. Why the name has two ones, and how the work gets done.
+permalink: /about/
+headLabel: About
+headTitle: Tech for your everyday business, not for its own sake.
+headLead: You don't need to be a tech company to use AI. Start with the work you already do, like running a shop, sizing up land or keeping a crew on schedule.
+---
+{% include "partials/page-head.njk" %}
+
+<section class="w11-space w11-rule" aria-labelledby="what-title">
+ <div class="w11-wrap-wide w11-split-xl w11-reveal">
+  <div><p class="w11-label">What it is</p><h2 id="what-title" class="w11-h2xl">Try it, learn as you go, keep what works.</h2></div>
+  <div class="w11-lead-xl">
+   <p>{% wm %} helps you try AI on one task at a time. Before you rely on anything made here, you'll see how it was tested and what it does with your data.</p>
+   <p>The work comes in three forms: hands-on help setting up an agent in your business, workshops for teams who are new to AI, and small products that each solve one problem well.</p>
+  </div>
+ </div>
+</section>
+
+<section class="w11-statement" aria-labelledby="name-title">
+ <div class="w11-wrap-wide w11-split-xl w11-reveal">
+  <div>
+   <p class="w11-label">The name</p>
+   <p id="name-title">Two ones, both switched on.</p>
+   <div class="w11-name-morph">{% dotMorph "off,ones,w", "story", 7 %}</div>
+  </div>
+  <div class="w11-name-copy">
+   <p class="w11-statement-body">The two ones in {% wm %} are two bits. One is the person who knows the work. The other is the agent that does the legwork. Both have to be on for anything useful to happen.</p>
+   <p class="w11-statement-body">The mark is a W drawn in lit dots on a five by five grid. Its two outside columns are fully lit, so the W stands on two ones, and the rows of dots look a little like a field planted in rows. Say it like “williamson”.</p>
+  </div>
+ </div>
+</section>
+
+<section class="w11-space" aria-labelledby="how-title">
+ <div class="w11-wrap-wide w11-split-xl w11-reveal">
+  <div><p class="w11-label">How the work gets done</p><h2 id="how-title" class="w11-h2xl">We start small, and you stay in control.</h2></div>
+  <ul class="w11-index w11-index--two w11-index--glyph">
+   <li>{% glyph "build" %}<h3>Small first steps</h3><p>Every start is small, safe to try and easy to stop. Your pace is yours.</p></li>
+   <li>{% glyph "look" %}<h3>Show, then tell</h3><p>A working example on your own work comes before any promise.</p></li>
+   <li>{% glyph "group" %}<h3>Shaped with the people who use it</h3><p>The office staff and crews who'll use a tool every day help shape it, not just the owner.</p></li>
+  </ul>
+ </div>
+</section>
+
+<section class="w11-space w11-rule" aria-labelledby="commit-title">
+ <div class="w11-wrap-wide">
+  <div class="w11-split-xl w11-head-row w11-reveal">
+   <div><p class="w11-label">Your work stays yours</p><h2 id="commit-title" class="w11-h2xl">Three commitments every engagement starts from.</h2></div>
+   <p class="w11-lead-xl">You'll get the details for your work in writing before anything starts.</p>
+  </div>
+  <ol class="w11-index w11-reveal">
+   <li><span class="w11-index-num">{% glyph "1" %}</span><h3>Your data is used only for your work</h3><p>Where it's kept and for how long is written down for you before anything starts.</p></li>
+   <li><span class="w11-index-num">{% glyph "2" %}</span><h3>You approve anything that can't be undone</h3><p>Tools read, prepare and suggest. Sending, spending, deleting or changing access waits for a person at your business.</p></li>
+   <li><span class="w11-index-num">{% glyph "3" %}</span><h3>You see how it was tested</h3><p>Before you rely on a tool, you'll see the tests it was checked against and how it did.</p></li>
+  </ol>
+ </div>
+</section>
+
+{% include "partials/closing.njk" %}

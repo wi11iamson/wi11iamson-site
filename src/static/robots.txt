@@ -1,0 +1,3 @@
+# Pages carry a noindex tag until launch (site.launched in src/_data/site.json).
+User-agent: *
+Allow: /

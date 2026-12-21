@@ -1,0 +1,19 @@
+{
+  "name": "wi11iamson-site",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The public website for wi11iamson, built with Eleventy and the wi11iamson design kit.",
+  "type": "module",
+  "scripts": {
+    "start": "eleventy --serve",
+    "build": "eleventy",
+    "check": "node scripts/check-site.mjs _site",
+    "preview": "node scripts/make-preview.mjs _site _preview"
+  },
+  "engines": { "node": ">=20" },
+  "devDependencies": {
+    "@11ty/eleventy": "3.1.8",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/ibm-plex-sans": "5.3.1"
+  }
+}

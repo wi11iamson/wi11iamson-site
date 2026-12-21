@@ -2,4 +2,33 @@
 
 Two-way door choices, newest first. One line each: date, who (agent id or person), the choice, why.
 
+- 2026-12-21, claude (builder, for jordan): Home page rebuilt as prototype A, find your start, at Jordan's pick; Trust folded into About.
+- 2026-12-21, claude (builder, for jordan): Replaced the resume site with the wi11iamson website, at Jordan's word ("Just replace the existing wi11iamson-site repo"). The resume is kept on the `resume-site` branch. The custom domain is left out until Jordan picks one.
+- 2026-12-21, jordan: Pages source set to GitHub Actions; the site's address will be wi11iamson.ai.
+- 2026-12-21, jordan: hello@wi11iamson.ai is live, so the contact address is confirmed and the deploy check no longer blocks.
 - 2026-12-20, claude (operating plan session, for jordan): Added AGENTS.md, CLAUDE.md, CODEOWNERS, a pull request template and a grounding card, per Stage 0 of the wi11iamson operating plan.
+
+## The site's first build (Dec 20, 2026)
+
+Working choices, each easy to change.
+
+1. **Eleventy 3** as the site builder. The design kit is plain HTML parts and CSS; Eleventy uses them as they are, ships no client JavaScript and builds in under a second. Astro (more built in, more to learn) and Jekyll (built into Pages, but Ruby and slower to change) were the alternatives.
+2. **The kit is copied in**, not linked, with its version in `src/assets/kit/KIT_VERSION`, so the site builds without access to the brand repo. `scripts/sync-kit.sh` refreshes it.
+3. **Self-hosted IBM Plex** in place of Google Fonts, so the trust page can say the site loads nothing from other companies.
+4. **No contact form.** An email link only, so nothing is collected until someone writes.
+5. **Pages:** home, advisory, workshops, trust and data use, about, contact, and a not-found page. Navigation: Advisory, Workshops, Trust, About, Contact.
+6. **One blue band** closes each page, white text on wi11 blue, like the closing slide in the kit.
+7. **Products described in general terms** until each one is ready to be named in public (`showProducts`, with names added to `src/_data/products.json` then).
+8. **Kept out of search engines** until launch (`launched`), and the deploy is blocked until the contact address is confirmed.
+10. **Trust page as commitments**, not claims: what every engagement starts from, with the specifics given in writing per customer.
+9. **Plain `wi11iamson`** as the name everywhere, with no "ai" descriptor.
+
+## Alignment pass (Dec 21, 2026)
+
+Two-way door, from an independent layout review rendered in WebKit at 320 to 1920.
+
+1. **Phone header in two rows**: the logo with Contact beside it, then the links (Contact stays in the main nav; it is placed top right on phones).
+2. **Glyph-led list rows share one indent per breakpoint, on a grid line**: mark on columns 1 and 2 and words from column 3 below 820px, columns 1 to 3 and words from column 4 below 560px. Lights centre on the title's first line.
+3. **Two-column lists without glyphs stack the title above its words** across the reading column (Contact, Workshops).
+4. **Headings balance** (`text-wrap: balance` on h3 too); closing titles keep their last two words together (`keepLast` filter, a no-break space; no wording changed).
+5. **Every blue band's art sits on columns 9 to 12**; the About name band reads from the top at a lead's measure; the 404 buttons sit under the lead.

@@ -1,0 +1,21 @@
+<header class="w11-header">
+ <div class="w11-wrap-wide">
+  <a class="w11-lockup" href="/" aria-label="williamson, with two ones, home"><svg class="w11-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#w11-mark"/></svg><span class="w11-wordmark" aria-hidden="true">wi<b>11</b>iamson</span></a>
+  <nav class="w11-nav" aria-label="Main">
+   <details class="w11-menu">
+    <summary>Products</summary>
+    <div class="w11-menu-panel">
+     {% glyph "soon" %}
+     <p class="w11-label">Coming to beta soon</p>
+     <p>Small tools for everyday work are on the way, each with its own name.</p>
+     <ol class="w11-status" aria-label="Where the products are"><li class="on" aria-current="step">Building</li><li>Beta</li><li>Open</li></ol>
+     <a class="w11-arrow" href="/contact/">Hear when they open</a>
+    </div>
+   </details>
+   {%- for item in nav %}
+   <a href="{{ item.url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a>
+   {%- endfor %}
+   <a class="w11-nav-cta" href="/contact/"{% if page.url == "/contact/" %} aria-current="page"{% endif %}>Contact</a>
+  </nav>
+ </div>
+</header>
