@@ -32,3 +32,10 @@ Two-way door, from an independent layout review rendered in WebKit at 320 to 192
 3. **Two-column lists without glyphs stack the title above its words** across the reading column (Contact, Workshops).
 4. **Headings balance** (`text-wrap: balance` on h3 too); closing titles keep their last two words together (`keepLast` filter, a no-break space; no wording changed).
 5. **Every blue band's art sits on columns 9 to 12**; the About name band reads from the top at a lead's measure; the 404 buttons sit under the lead.
+
+## Caring urgency (Dec 21, 2026)
+
+Two-way door, from Jordan's ask that the copy not read as too hands-off. Rule in the brand guide's tone rules (caring urgency): a reason to begin soon stated as gain, a first step small enough for this week, trying and adjusting as normal; never fear, loss, scarcity or pressure.
+
+1. **Home**: the "Why start now" section gives the reason as gain (the tools get more useful every month; each try teaches more than reading); the first-task section is "Try one task this week."; the closing keeps "Just start." with a step and a button ("Send us one task").
+2. **Advisory, Workshops, About, Contact**: one near-term first step each, and closings that name the step. "At a pace that suits your team", "when you're ready" and "Your pace is yours" replaced. Hero headline and line under it unchanged.
