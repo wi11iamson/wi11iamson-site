@@ -56,10 +56,23 @@ test("footer: the large wordmark block fails", () => assert.ok(has(withFooter(fo
 test("footer: a wordmark that isn't the small inline one fails", () => assert.ok(has(withFooter(footer.replace("w11-wordmark w11-inline", "w11-wordmark")), /isn't the small inline one/)));
 test("footer: two footers fail", () => assert.ok(has(withFooter(footer + footer), /2 footers/)));
 test("review: drafts warn before launch and fail after", () => {
-  const page = { "terms/index.html": '<p data-legal-review="draft">Draft</p><mark data-confirm>To confirm</mark>' };
+  const page = { "terms/index.html": '<p data-legal-review="draft">Draft</p>' };
   const before = fails(page);
   assert.equal(before.fails.length, 0); assert.ok(before.warns.some((w) => /1 legal page/.test(w)));
   assert.ok(has(fails(page, { site: { launched: true } }), /marked draft/));
+});
+// Jordan (Dec 21): "there are some "to be confirmed" sections. Lets remove that language."
+test("review: a note to confirm fails, even before launch", () => {
+  assert.ok(has(fails({ "terms/index.html": "<p>To confirm: the courts.</p>" }), /note to confirm/));
+  assert.ok(has(fails({ "terms/index.html": "<p>Courts TBD.</p>" }), /note to confirm/));
+  assert.ok(has(fails({ "terms/index.html": '<mark data-confirm>x</mark>' }), /note to confirm/));
+});
+// Jordan (Dec 21): "all the pages have a last updated date of undefined"
+test("dates: an undefined date fails", () => {
+  assert.ok(has(fails({ "terms/index.html": '<p>Last updated <time datetime="Mon Dec 21 2026 00:00:00 GMT+0000">undefined undefined, NaN</time></p>' }), /datetime "Mon Dec/));
+  assert.ok(has(fails({ "terms/index.html": '<p>Last updated <time datetime="2026-12-21">undefined undefined, NaN</time></p>' }), /a date reads "undefined/));
+  assert.ok(has(fails({ "terms/index.html": "<p>Updated undefined</p>" }), /shows "undefined"/));
+  assert.equal(fails({ "terms/index.html": '<p>Last updated <time datetime="2026-12-21">December 21, 2026</time></p>' }).fails.length, 0);
 });
 test("requests: a script from another site fails", () => assert.ok(has(fails({ "a/index.html": '<script src="https://www.googletagmanager.com/gtag/js"></script>' }), /from another site/)));
 test("requests: a font stylesheet from another site fails", () => assert.ok(has(fails({ "a/index.html": '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=X">' }), /from another site/)));

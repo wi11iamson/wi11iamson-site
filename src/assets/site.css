@@ -267,4 +267,3 @@ html:not(.w11-js) .w11-finder-controls:not(.is-ready){display:none}
 .w11 .w11-legal h2:first-child{margin-top:0}
 .w11 .w11-legal p,.w11 .w11-legal li{line-height:1.65}
 .w11 .w11-legal ul{padding-left:1.2em}
-.w11 .w11-confirm{background:var(--semantic-surface-selected);color:var(--color-wi11-blue-700);padding:1px 6px;border-radius:var(--radius-sm,4px)}

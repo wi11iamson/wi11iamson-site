@@ -10,7 +10,7 @@ layout: layouts/base.njk
    <p class="w11-label">{{ headLabel }}</p>
    <h1 class="w11-title">{{ headTitle }}</h1>
    {% if headLead %}<p class="w11-lead-xl">{{ headLead }}</p>{% endif %}
-   <p class="w11-legal-date">Last updated <time datetime="{{ updated }}">{{ updated | longDate }}</time></p>
+   <p class="w11-legal-date">Last updated <time datetime="{{ updated | isoDate }}">{{ updated | longDate }}</time></p>
   </div>
   <div class="w11-page-field">{% dotField 7 %}</div>
  </div>

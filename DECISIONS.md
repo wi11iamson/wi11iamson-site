@@ -105,3 +105,10 @@ Jordan, on the live footer: "the wi11iamson is way too big. and we shouldn't hav
 
 1. **One band**: the line and "© 2026 wi11iamson · Minneapolis area · hello@" on columns 1 to 6, and one set of seven links (Advisory, Workshops, About, Contact, Privacy, Terms, Accessibility) from column 7. Under 1100px the links sit under the line from the same left edge. The large wordmark block is gone; the small inline wordmark in the copyright is the only one.
 2. **Check**: the build fails if a page has more or fewer than one footer, the footer has more than one set of links or misses any of the seven, carries the large wordmark block, or any wordmark that isn't the small inline one. Run against the footer that was live, it fails on every page.
+
+## Dates and notes on the legal pages (Dec 21, 2026)
+Jordan, on the live legal pages: "all the pages have a last updated date of undefined. also, there are some "to be confirmed" sections. Lets remove that language. We can keep the "draft pending legal review" language."
+
+1. **Dates**: YAML reads `updated: 2026-12-21` as a date, which the old filter didn't handle. `longDate` and `isoDate` now take either kind and stop the build on anything else.
+2. **No notes to confirm on the site**: the four "To confirm" notes are gone; "Draft for legal review" stays. The four open points (the business's legal name, the courts for disputes, how long messages are kept, and whether AI tools help with replies) are for the lawyer's review, not the live pages.
+3. **Checks**: the build fails on any "to confirm", "TBC" or "TBD" note, any date that isn't a real date, and any page showing "undefined", "NaN" or "[object Object]". Run against the live pages, they fail on all three legal pages.

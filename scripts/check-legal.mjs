@@ -1,6 +1,7 @@
 // Checks the built site against what the privacy notice and the footer promise.
 //  footer     every page has one footer with one set of links (site and legal), and no large wordmark
-//  review     legal drafts and "To confirm" notes: a warning before launch, a failure once launched
+//  review     legal drafts: a warning before launch, a failure once launched; notes to confirm never ship
+//  dates      every date shows a real date (no "undefined")
 //  requests   no page or stylesheet loads a script, stylesheet, font, image or frame from another site,
 //             or opens a connection to one (preconnect, dns-prefetch)
 //  storage    no script sets cookies or uses browser storage or beacons
@@ -51,7 +52,7 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
   const formPages = [];
   const ownHosts = new Set(site.contactEndpointHosts || []);
   const interests = env.RECEIVER_INTERESTS || receiverInterests();
-  let drafts = 0, confirms = 0;
+  let drafts = 0;
 
   for (const file of pages) {
     const html = readFileSync(file, "utf8");
@@ -71,9 +72,17 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
     const marks = footer.match(/class="w11-wordmark[^"]*"/g) || [];
     if (marks.some((m) => !/w11-inline/.test(m))) fails.push(`${name}: footer wordmark isn't the small inline one`);
 
-    // review
+    // review: "Draft for legal review" may stand; open notes to ourselves may not reach the site
+    // (Jordan, Dec 21: "there are some "to be confirmed" sections. Lets remove that language.")
     if (/data-legal-review="draft"/.test(html)) drafts++;
-    confirms += (html.match(/data-confirm/g) || []).length;
+    const note = text(html).match(/\bto (be )?confirm(ed)?\b|\bTBC\b|\bTBD\b|data-confirm/i) || html.match(/data-confirm/);
+    if (note) fails.push(`${name}: has a note to confirm ("${note[0]}"); take it out before it goes live`);
+    // dates: a "Last updated" line must show a real date (Jordan caught "undefined" on the live pages, Dec 21)
+    for (const m of html.matchAll(/<time\b[^>]*datetime="([^"]*)"[^>]*>([^<]*)<\/time>/g)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(m[1])) fails.push(`${name}: a <time> has datetime "${m[1]}", not YYYY-MM-DD`);
+      if (!/^(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}$/.test(m[2].trim())) fails.push(`${name}: a date reads "${m[2].trim()}"`);
+    }
+    if (/\b(undefined|NaN|\[object Object\])\b/.test(text(html))) fails.push(`${name}: shows "${text(html).match(/\b(undefined|NaN|\[object Object\])\b/)[0]}"`);
 
     // requests: anything the browser fetches by itself
     for (const m of html.matchAll(/<(script|link|img|iframe|source|video|audio|embed|object)\b[^>]*>/g)) {
@@ -206,8 +215,8 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
   }
 
   // review
-  if (drafts || confirms) {
-    const msg = `${drafts} legal page(s) marked draft, ${confirms} "To confirm" note(s): have them reviewed before launch`;
+  if (drafts) {
+    const msg = `${drafts} legal page(s) marked draft: have them reviewed before launch`;
     (site.launched ? fails : warns).push(msg);
   }
   return { fails, warns, pages: pages.length };
