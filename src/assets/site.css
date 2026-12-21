@@ -50,6 +50,8 @@ html{scroll-padding-top:var(--space-6)}
 /* ---------- footer ---------- */
 .w11-footer-mark{text-decoration:none;color:inherit}
 .w11-footer-line{margin:0;max-width:30ch}
+.w11 .w11-footer-mail{margin:var(--space-2) 0 0;font-family:var(--font-family-mono)}
+.w11-footer-mail a{display:inline-flex;align-items:center;min-height:44px}
 .w11-footer-links{display:flex;gap:0 var(--space-6);flex-wrap:wrap}
 .w11-footer-links a{display:inline-flex;align-items:center;min-height:44px}
 .w11 .w11-footer-xl .w11-footer-row{align-items:baseline}
