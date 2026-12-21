@@ -2,4 +2,20 @@
 
 Two-way door choices, newest first. One line each: date, who (agent id or person), the choice, why.
 
+- 2026-12-21, claude (builder, for jordan): Replaced the resume site with the wi11iamson website, at Jordan's word ("Just replace the existing wi11iamson-site repo"). The resume is kept on the `resume-site` branch. The custom domain is left out until Jordan picks one.
 - 2026-12-20, claude (operating plan session, for jordan): Added AGENTS.md, CLAUDE.md, CODEOWNERS, a pull request template and a grounding card, per Stage 0 of the wi11iamson operating plan.
+
+## The site's first build (Dec 20, 2026)
+
+Working choices, each easy to change.
+
+1. **Eleventy 3** as the site builder. The design kit is plain HTML parts and CSS; Eleventy uses them as they are, ships no client JavaScript and builds in under a second. Astro (more built in, more to learn) and Jekyll (built into Pages, but Ruby and slower to change) were the alternatives.
+2. **The kit is copied in**, not linked, with its version in `src/assets/kit/KIT_VERSION`, so the site builds without access to the brand repo. `scripts/sync-kit.sh` refreshes it.
+3. **Self-hosted IBM Plex** in place of Google Fonts, so the trust page can say the site loads nothing from other companies.
+4. **No contact form.** An email link only, so nothing is collected until someone writes.
+5. **Pages:** home, advisory, workshops, trust and data use, about, contact, and a not-found page. Navigation: Advisory, Workshops, Trust, About, Contact.
+6. **One blue band** closes each page, white text on wi11 blue, like the closing slide in the kit.
+7. **Products described in general terms** until each one is ready to be named in public (`showProducts`, with names added to `src/_data/products.json` then).
+8. **Kept out of search engines** until launch (`launched`), and the deploy is blocked until the contact address is confirmed.
+10. **Trust page as commitments**, not claims: what every engagement starts from, with the specifics given in writing per customer.
+9. **Plain `wi11iamson`** as the name everywhere, with no "ai" descriptor.

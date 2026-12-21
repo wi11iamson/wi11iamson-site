@@ -1,0 +1,411 @@
+/* wi11iamson component styles, v0.1 (Dec 20, 2026).
+   Load tokens.css first. Light only: no dark theme rules of any kind.
+   Every class starts with w11- so it never clashes with a product's own styles.
+   Fonts: IBM Plex Sans and IBM Plex Mono (Google Fonts, Open Font License). */
+
+/* ---------- base ---------- */
+.w11, .w11 *{box-sizing:border-box}
+.w11{margin:0;background:var(--semantic-surface-page);color:var(--semantic-text-default);
+  font-family:var(--font-family-sans);font-size:var(--font-size-body);line-height:var(--font-line-height-body);
+  -webkit-font-smoothing:antialiased}
+.w11 h1,.w11 h2,.w11 h3{font-weight:var(--font-weight-semibold);line-height:var(--font-line-height-heading);margin:0 0 .5em;color:var(--semantic-text-default)}
+.w11 h1{font-size:clamp(32px,5vw,var(--font-size-h1))}
+.w11 h2{font-size:clamp(24px,3.4vw,var(--font-size-h2));max-width:28ch}
+.w11 h3{font-size:var(--font-size-h3)}
+.w11 p{margin:0 0 1em;max-width:68ch}
+.w11 a{color:var(--semantic-text-link);text-underline-offset:3px}
+.w11 a:hover{color:var(--semantic-action-primary-pressed)}
+.w11 :focus-visible{outline:var(--border-width-focus) solid var(--semantic-border-focus);outline-offset:2px;border-radius:var(--radius-sm)}
+.w11-wrap{max-width:var(--layout-max-width);margin:0 auto;padding:0 var(--layout-gutter)}
+.w11-section{padding:var(--space-14) 0;border-top:1px solid var(--semantic-border-default)}
+.w11-muted{color:var(--semantic-text-muted)}
+.w11-small{font-size:var(--font-size-small)}
+.w11-mono{font-family:var(--font-family-mono)}
+.w11-eyebrow{font-family:var(--font-family-sans);font-size:var(--font-size-small);font-weight:var(--font-weight-medium);color:var(--semantic-text-accent);margin:0 0 var(--space-2)}
+
+/* ---------- wordmark and mark ---------- */
+/* Write it as: <span class="w11-wordmark" role="img" aria-label="williamson, with two ones">wi<b>11</b>iamson</span> */
+.w11-wordmark{font-family:var(--font-family-mono);font-weight:var(--font-weight-semibold);letter-spacing:var(--font-letter-spacing-wordmark);line-height:1;color:var(--semantic-text-default);white-space:nowrap}
+.w11-wordmark b{color:var(--color-wi11-blue-500);font-weight:inherit}
+.w11-on-blue .w11-wordmark, .w11-wordmark.w11-on-blue{color:var(--color-neutral-paper)}
+.w11-on-blue .w11-wordmark b, .w11-wordmark.w11-on-blue b{color:var(--color-neutral-paper);text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:.09em}
+.w11-mark{display:block;flex:none}
+/* Set on the grid: the mark is two letter cells wide (1.14em), one cell (0.57em) before the name,
+   and the bottom row of lit dots rests on the baseline. Size the whole lockup with font-size. */
+.w11-lockup{display:inline-block;white-space:nowrap;text-decoration:none;color:inherit;font-size:24px;line-height:1}
+.w11-lockup .w11-mark{display:inline-block;width:1.14em;height:1.14em;margin-right:.57em;vertical-align:-0.1674em}
+.w11-pulse{animation:w11-pulse var(--motion-pulse) var(--motion-ease) 3}
+@keyframes w11-pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.w11-pulse{animation:none}}
+
+/* ---------- header ---------- */
+.w11-header{border-bottom:1px solid var(--semantic-border-default);background:var(--semantic-surface-page)}
+.w11-header .w11-wrap{display:flex;align-items:center;justify-content:space-between;gap:var(--space-5);min-height:64px;flex-wrap:wrap}
+.w11-nav{display:flex;gap:var(--space-5);flex-wrap:wrap;font-size:15px}
+.w11-nav a{color:var(--semantic-text-muted);text-decoration:none}
+.w11-nav a:hover,.w11-nav a[aria-current]{color:var(--semantic-text-link)}
+
+/* ---------- hero ---------- */
+.w11-hero{background:var(--semantic-surface-tint);padding:var(--space-20) 0 var(--space-14)}
+.w11-hero h1{font-size:clamp(38px,6vw,var(--font-size-display));line-height:var(--font-line-height-tight);max-width:16ch}
+.w11-lead{font-size:clamp(18px,2.2vw,var(--font-size-lead));max-width:38ch;margin-bottom:var(--space-6)}
+.w11-hero-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--space-10);align-items:center}
+@media(max-width:820px){.w11-hero-grid{grid-template-columns:minmax(0,1fr)}}
+.w11-actions{display:flex;gap:var(--space-3);flex-wrap:wrap}
+
+/* ---------- buttons ---------- */
+.w11-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:44px;padding:0 var(--space-5);
+  border-radius:var(--radius-md);border:1px solid transparent;font:inherit;font-weight:var(--font-weight-medium);font-size:16px;
+  text-decoration:none;cursor:pointer;transition:background-color .15s var(--motion-ease)}
+.w11 a.w11-btn{text-decoration:none}
+.w11-btn--primary{background:var(--semantic-action-primary);color:var(--semantic-text-on-blue)}
+.w11 a.w11-btn--primary{color:var(--semantic-text-on-blue)}
+.w11-btn--primary:hover,.w11-btn--primary:active{background:var(--semantic-action-primary-pressed);color:var(--semantic-text-on-blue)}
+.w11-btn--secondary{background:var(--semantic-action-secondary-fill);color:var(--color-wi11-blue-700);border-color:var(--color-wi11-blue-500)}
+.w11 a.w11-btn--secondary{color:var(--color-wi11-blue-700)}
+.w11-btn--secondary:hover{background:var(--semantic-action-secondary-hover)}
+.w11-btn--quiet{background:transparent;color:var(--semantic-text-link);padding:0 var(--space-2)}
+.w11-btn--quiet:hover{background:var(--semantic-action-secondary-hover)}
+.w11-btn[disabled]{opacity:.5;cursor:default}
+
+/* ---------- cards ---------- */
+.w11-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:var(--space-5)}
+.w11-card{background:var(--semantic-surface-panel);border:1px solid var(--semantic-border-default);border-radius:var(--radius-lg);padding:var(--space-6)}
+.w11-card--tint{background:var(--semantic-surface-tint);border-color:var(--color-wi11-blue-100)}
+.w11-card h3{margin-bottom:var(--space-2)}
+.w11-card p:last-child{margin-bottom:0}
+.w11-card .w11-endorse{margin-top:var(--space-4)}
+
+/* ---------- callouts ---------- */
+/* A full border, no colored edge stripe; status shows as a small dot and the heading color. */
+.w11-callout{background:var(--semantic-surface-panel);border:1px solid var(--semantic-border-default);border-radius:var(--radius-md);padding:var(--space-4) var(--space-5)}
+.w11-callout--info{background:var(--semantic-surface-tint);border-color:var(--color-wi11-blue-100)}
+.w11-callout strong{display:flex;align-items:center;gap:var(--space-2);margin-bottom:var(--space-1)}
+.w11-callout strong::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--color-wi11-blue-500);flex:none}
+.w11-callout--success strong{color:var(--color-status-success)} .w11-callout--success strong::before{background:var(--color-status-success)}
+.w11-callout--warning strong{color:var(--color-status-warning)} .w11-callout--warning strong::before{background:var(--color-status-warning)}
+.w11-callout--error strong{color:var(--color-status-error)} .w11-callout--error strong::before{background:var(--color-status-error)}
+.w11-callout p:last-child{margin-bottom:0}
+
+/* ---------- tags, key number, quote ---------- */
+.w11-tag{display:inline-block;padding:2px 10px;border-radius:var(--radius-pill);font-size:var(--font-size-caption);font-weight:var(--font-weight-medium);
+  background:var(--semantic-emphasis-new-tag-fill);color:var(--semantic-emphasis-new-tag-text);vertical-align:middle}
+.w11-tag--plain{background:var(--semantic-surface-panel);color:var(--semantic-text-muted);border:1px solid var(--semantic-border-default)}
+.w11-number{display:flex;align-items:baseline;gap:var(--space-3);flex-wrap:wrap}
+.w11-number b{font-size:clamp(48px,8vw,88px);line-height:1;font-weight:var(--font-weight-semibold);color:var(--semantic-emphasis-key-number)}
+.w11-number span{max-width:24ch;font-size:var(--font-size-lead)}
+.w11-quote{margin:0;padding:var(--space-2) 0 var(--space-2) var(--space-5);border-left:3px solid var(--color-wi11-blue-200);font-size:var(--font-size-lead);max-width:52ch}
+.w11-quote cite{display:block;margin-top:var(--space-2);font-size:var(--font-size-small);font-style:normal;color:var(--semantic-text-muted)}
+
+/* ---------- steps (a system flow) ---------- */
+.w11-steps{list-style:none;margin:0;padding:0;counter-reset:w11s;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:var(--space-3)}
+.w11-steps li{counter-increment:w11s;background:var(--semantic-surface-panel);border:1px solid var(--semantic-border-default);border-radius:var(--radius-lg);padding:var(--space-4);font-size:15px}
+.w11-steps li::before{content:counter(w11s);display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;
+  background:var(--semantic-surface-selected);color:var(--color-wi11-blue-700);font-weight:var(--font-weight-semibold);font-size:14px;margin-bottom:var(--space-2)}
+.w11-steps li[aria-current]{border-color:var(--color-wi11-blue-500)}
+.w11-steps li[aria-current]::before{background:var(--color-wi11-blue-500);color:var(--semantic-text-on-blue)}
+.w11-steps strong{display:block}
+
+/* ---------- table ---------- */
+.w11-table{width:100%;border-collapse:separate;border-spacing:0;font-size:15px;background:var(--semantic-surface-panel);border:1px solid var(--semantic-border-default);border-radius:var(--radius-lg);overflow:hidden}
+.w11-table th,.w11-table td{text-align:left;padding:var(--space-3);border-bottom:1px solid var(--semantic-border-default);vertical-align:top}
+.w11-table th{font-weight:var(--font-weight-semibold);font-size:var(--font-size-small);color:var(--semantic-text-muted);background:var(--semantic-surface-tint)}
+.w11-table tr:last-child td{border-bottom:0}
+
+/* ---------- form field ---------- */
+.w11-field{display:grid;gap:var(--space-1);max-width:420px}
+.w11-field label{font-size:var(--font-size-small);font-weight:var(--font-weight-medium)}
+.w11-field input,.w11-field textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--semantic-text-muted);border-radius:var(--radius-md);background:var(--semantic-surface-panel);color:var(--semantic-text-default)}
+.w11-field .w11-hint{font-size:var(--font-size-caption);color:var(--semantic-text-muted)}
+
+/* ---------- endorsement and footers ---------- */
+/* Products lead; the line sits under the product name at no more than a third of its height.
+   A product with its own brand sets --product-font and --product-ink on .w11-product; with none yet, it falls back to plain type. */
+/* Size the lockup with font-size on .w11-product (40px default): the name is 1em and the line .325em, so it stays a third. */
+.w11-product{display:inline-flex;flex-direction:column;gap:.15em;align-items:flex-start;font-size:40px}
+.w11 .w11-product-name{font-family:var(--product-font,var(--font-family-sans));color:var(--product-ink,var(--semantic-text-default));
+  font-size:1em;line-height:1.05;font-weight:var(--font-weight-semibold);margin:0;max-width:none}
+.w11-product .w11-endorse{font-size:max(11px,.325em)}
+.w11-endorse{font-family:var(--font-family-mono);font-weight:var(--font-weight-medium);font-size:var(--font-size-caption);color:var(--semantic-text-muted);letter-spacing:0}
+/* a service line (advisory by wi11iamson, workshops w/ wi11iamson) is set like the endorsement: all in Plex Mono, one color, the ones in blue */
+.w11-endorse--service{font-size:var(--font-size-small);color:var(--semantic-text-default);display:block;margin:0 0 var(--space-2)}
+.w11-endorse--service .w11-wordmark{font-size:1em;font-weight:inherit;color:inherit}
+.w11 .w11-label .w11-endorse--service{margin:0;font-size:inherit}
+.w11 .w11-endorse--service .w11-wordmark{font-size:1em}
+.w11-endorse b{color:var(--color-wi11-blue-500);font-weight:inherit}
+.w11-footer{background:var(--semantic-surface-tint);border-top:1px solid var(--color-wi11-blue-100);padding:var(--space-10) 0;font-size:var(--font-size-small);color:var(--semantic-text-muted)}
+.w11-footer .w11-wrap{display:flex;justify-content:space-between;gap:var(--space-6);flex-wrap:wrap;align-items:flex-start}
+.w11-footer a{color:var(--semantic-text-muted)}
+.w11-footer-links{display:flex;gap:var(--space-5);flex-wrap:wrap}
+/* Sits on a product's own site: no parent fill, so the product's own colors carry it. Only the line's ones are blue. */
+.w11-product-footer{background:transparent;color:inherit;font-size:var(--font-size-small);padding:var(--space-4) 0;
+  border-top:1px solid currentColor;border-top-color:var(--semantic-border-default);display:flex;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap}
+.w11-product-footer a{color:inherit}
+.w11-product-footer .w11-mono b{color:var(--color-wi11-blue-500);font-weight:var(--font-weight-medium)}
+
+/* ---------- bit strip: the W in binary, 0101 0111, as a quiet pattern ---------- */
+.w11-bits{display:inline-flex;gap:.6em;align-items:center}
+.w11-bits i{width:.9em;height:.9em;border-radius:50%;background:var(--dot-off-quiet)}
+.w11-bits i.on{background:var(--dot-on)}
+
+/* ======================================================================
+   Editorial parts, v0.3 (Dec 20, 2026). How a page feels like studio work:
+   one big visual, very large light type, air, ONE shared 12-column grid,
+   color in fields, the dot language carried through the page, and quiet
+   motion. The checks behind them are in EXPERIENCE.md (E1 to E14).
+   ====================================================================== */
+.w11{--w11-gap:clamp(20px,2.4vw,40px)}
+.w11 h1,.w11 h2{text-wrap:balance}
+.w11-wrap-wide{max-width:var(--layout-max-width-wide);margin:0 auto;padding:0 clamp(var(--layout-gutter),4vw,var(--space-12))}
+
+/* the one grid: labels and headlines start on column 1, the reading column on column 7 */
+.w11-grid-12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--w11-gap);row-gap:var(--space-6)}
+.w11-span-head{grid-column:1 / 6}
+.w11-span-read{grid-column:7 / 13}
+.w11-span-wide{grid-column:1 / 9}
+.w11-span-all{grid-column:1 / -1}
+@media(max-width:820px){.w11-grid-12 > *{grid-column:1 / -1}}
+
+/* type at editorial scale: light weight, tight leading, short lines */
+.w11 .w11-display{font-size:clamp(56px,9vw,var(--font-size-hero));font-weight:var(--font-weight-light);line-height:var(--font-line-height-hero);letter-spacing:-0.02em;margin:0;max-width:15ch}
+/* a hero line of two short sentences: a step down so it stays at three lines */
+.w11 .w11-display--long{font-size:clamp(44px,5.6vw,80px);line-height:1.02;max-width:17ch}
+.w11 .w11-title{font-size:clamp(40px,6vw,84px);font-weight:var(--font-weight-light);line-height:1.02;letter-spacing:-0.015em;margin:0;max-width:15ch}
+.w11 .w11-h2xl{font-size:clamp(30px,4vw,54px);font-weight:var(--font-weight-light);line-height:1.08;letter-spacing:-0.01em;margin:0;max-width:18ch}
+.w11 .w11-lead-xl{font-size:clamp(19px,1.8vw,23px);line-height:1.5;color:var(--semantic-text-muted);max-width:36ch;margin:var(--space-8) 0 0}
+/* a small label with one lit bit in front of it */
+.w11 .w11-label{display:flex;align-items:center;gap:var(--space-3);font-size:var(--font-size-small);font-weight:var(--font-weight-medium);color:var(--semantic-text-muted);margin:0 0 var(--space-6)}
+.w11 .w11-label::before{content:"";width:var(--dot-light);height:var(--dot-light);border-radius:50%;background:var(--dot-on);flex:none}
+
+/* sections with air, and a tinted panel to change ground for rhythm */
+.w11-space{padding:clamp(var(--space-14),9vw,var(--space-32)) 0}
+.w11-rule{border-top:1px solid var(--semantic-border-default)}
+.w11-panel{background:var(--semantic-surface-tint);border-top:1px solid var(--color-wi11-blue-100);border-bottom:1px solid var(--color-wi11-blue-100)}
+.w11-head-row{margin-bottom:clamp(var(--space-8),5vw,var(--space-14))}
+
+
+/* editorial hero: headline beside the dot field, on the grid */
+.w11-hero-editorial{padding:clamp(var(--space-12),8vw,var(--space-40)) 0 clamp(var(--space-14),8vw,var(--space-32))}
+.w11-hero-editorial .w11-grid-12{align-items:center}
+.w11-hero-editorial .w11-hero-text{grid-column:1 / 8}
+.w11-hero-editorial .w11-dot-field,.w11-hero-editorial .w11-hero-art{grid-column:8 / 13}
+.w11-hero-editorial .w11-page-field{grid-column:10 / 13;justify-self:end;width:100%;max-width:300px}
+.w11-hero-editorial .w11-actions{margin-top:var(--space-10)}
+@media(max-width:820px){
+  .w11-hero-editorial .w11-dot-field{max-width:240px;order:-1}
+  .w11-hero-editorial .w11-page-field{display:none}
+}
+@media(max-width:560px){.w11-hero-editorial .w11-dot-field{max-width:160px}}
+
+/* the dot field: the mark's grid grown into a field; the W lights once */
+.w11-dot-field{display:block;width:100%;height:auto}
+.w11-dot-field .off{fill:var(--dot-off)}
+.w11-dot-field .on{fill:var(--dot-on)}
+.w11-dot-field circle{transform-box:fill-box;transform-origin:center;animation:w11-dot-in var(--motion-reveal) var(--motion-ease) both;animation-delay:calc(var(--d, 0) * var(--dot-step))}
+.w11-dot-field .on{animation-name:w11-dot-on}
+@keyframes w11-dot-in{from{opacity:0;transform:scale(.3)}}
+@keyframes w11-dot-on{from{opacity:0;fill:var(--dot-off);transform:scale(.6)}}
+/* on a blue band: paper dots, faint like the mark's off dots, the W in paper */
+.w11-dot-field--band .off{fill:var(--dot-on-blue);opacity:var(--dot-off-on-blue-opacity)}
+.w11-dot-field--band .on{fill:var(--dot-on-blue);animation:none}
+.w11-dot-field--band circle{animation:none}
+
+/* ======================================================================
+   The dot system (DOTS.md). Every dot is a bit: on or off, on a square grid,
+   in wi11 blue. Lit dots carry the meaning. The forms: the mark, the field,
+   the band, glyphs, lights, the status row, bits and the label light.
+   ====================================================================== */
+
+/* dot glyphs: 5 by 5 pictures on the mark's grid, for steps, audiences and ideas */
+.w11-glyph-box{display:block;line-height:0}
+.w11-glyph{display:block;width:var(--glyph-size,44px);height:auto;flex:none}
+.w11-glyph .off{fill:var(--dot-off-quiet)}
+.w11-glyph .on{fill:var(--dot-on)}
+.w11-panel .w11-glyph .off{fill:var(--dot-off)}
+.w11-statement .w11-glyph .off{fill:var(--dot-on-blue);opacity:var(--dot-off-on-blue-opacity)}
+.w11-statement .w11-glyph .on{fill:var(--dot-on-blue)}
+
+/* a morphing field (js/dot-morph.js): every dot drawn at the lit size, unlit ones scaled down,
+   so a change of image only moves transform and fill. Dots go dark first, all at once;
+   then the new ones light in reading order. One change takes about a second at most. */
+.w11 .w11-dot-morph{max-width:var(--morph-size,240px)}
+.w11-dot-morph circle{animation:none;transform-box:fill-box;transform-origin:center;transition:fill var(--dot-morph-on) var(--motion-ease),transform var(--dot-morph-on) var(--motion-ease),opacity var(--dot-morph-on) var(--motion-ease);transition-delay:calc(var(--o, 0) * var(--dot-morph-step))}
+.w11-dot-morph .off{fill:var(--dot-off);transform:scale(.6);transition-duration:var(--dot-morph-off);transition-delay:0s}
+.w11-dot-morph .on{fill:var(--dot-on);transform:none;transition-delay:calc(var(--dot-morph-off) + var(--o, 0) * var(--dot-morph-step))}
+.w11-dot-morph .on,.w11-dot-morph .off{animation:none}
+.w11-morph-instant circle{transition:none !important}
+.w11-statement .w11-dot-morph .off{fill:var(--dot-on-blue);opacity:var(--dot-off-on-blue-opacity)}
+.w11-statement .w11-dot-morph .on{fill:var(--dot-on-blue);opacity:1}
+
+.w11-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* lights: a row of equal dots, like a control panel. Lit ones say something true:
+   a step's place in a sequence, or a stage reached. Words or a label always go with them. */
+.w11-lights{display:inline-flex;gap:var(--dot-light-gap);align-items:center;vertical-align:middle}
+.w11-lights i{display:block;width:var(--dot-light);height:var(--dot-light);border-radius:50%;background:var(--dot-off)}
+.w11-lights i.on{background:var(--dot-on)}
+.w11-lights--lg{--dot-light:12px;--dot-light-gap:8px}
+.w11-statement .w11-lights i{background:var(--dot-on-blue);opacity:var(--dot-off-on-blue-opacity)}
+.w11-statement .w11-lights i.on{opacity:1}
+/* status row: stages in words, each with its light; the stages reached are lit */
+.w11 .w11-status{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-5);list-style:none;margin:0;padding:0;font-size:var(--font-size-small);color:var(--semantic-text-muted)}
+.w11-status li{display:inline-flex;align-items:center;gap:var(--space-2);margin:0}
+.w11-status li::before{content:"";width:var(--dot-light);height:var(--dot-light);border-radius:50%;background:var(--dot-off);flex:none}
+.w11-status li.on{color:var(--semantic-text-default);font-weight:var(--font-weight-medium)}
+.w11-status li.on::before{background:var(--dot-on)}
+/* lights come on once, in order, as their section is revealed; on without JavaScript */
+.w11-js .w11-reveal .w11-lights i.on,.w11-js .w11-reveal .w11-status li.on::before{background:var(--dot-off)}
+.w11-js .w11-reveal.is-in .w11-lights i.on,.w11-js .w11-reveal.is-in .w11-status li.on::before{background:var(--dot-on);transition:background-color 300ms var(--motion-ease);transition-delay:calc(var(--n, 0) * var(--dot-step) * 2)}
+
+/* statement: one sentence, very large, in a full-width blue field with a faint dot field */
+.w11-statement{position:relative;overflow:hidden;background:var(--semantic-surface-brand);color:var(--semantic-text-on-blue);padding:clamp(var(--space-20),11vw,var(--space-40)) 0}
+.w11-statement .w11-statement-text{grid-column:1 / 8}
+.w11-statement p{font-size:clamp(30px,4.6vw,62px);font-weight:var(--font-weight-light);line-height:1.1;letter-spacing:-0.015em;max-width:20ch;margin:0;text-wrap:balance}
+.w11-statement .w11-grid-12{align-items:center}
+.w11-statement .w11-band-art{grid-column:9 / 13;justify-self:end;width:100%;max-width:440px;pointer-events:none}
+@media(max-width:820px){.w11-statement .w11-band-art{order:-1;justify-self:start;max-width:220px}}
+.w11 .w11-statement .w11-label{color:var(--semantic-text-on-blue);font-size:var(--font-size-small);font-weight:var(--font-weight-medium);line-height:1.4;letter-spacing:0;max-width:none;margin:0 0 var(--space-6)}
+.w11 .w11-statement .w11-label::before{background:var(--semantic-text-on-blue)}
+.w11-statement :focus-visible{outline-color:var(--semantic-text-on-blue)}
+.w11 .w11-statement a{color:var(--semantic-text-on-blue)}
+.w11 .w11-statement .w11-statement-body{font-size:clamp(17px,1.6vw,20px);line-height:1.6;max-width:52ch;margin:0 0 var(--space-4);letter-spacing:0}
+/* the wordmark inside a blue field: all paper, the ones underlined (the guide's on-blue rule) */
+.w11-statement .w11-wordmark{color:var(--color-neutral-paper)}
+.w11-statement .w11-wordmark b{color:var(--color-neutral-paper);text-decoration:underline;text-underline-offset:.18em;text-decoration-thickness:.09em}
+
+/* under 820px the hero and statement parts stack (these selectors outrank the grid's own stacking rule) */
+@media(max-width:820px){.w11-hero-editorial .w11-hero-text,.w11-hero-editorial .w11-dot-field,.w11-hero-editorial .w11-hero-art,.w11-statement .w11-statement-text,.w11-statement .w11-band-art{grid-column:1 / -1}}
+
+/* editorial split: label and headline on columns 1 to 5, the words from column 7 */
+.w11-split-xl{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--w11-gap);row-gap:var(--space-6);align-items:start}
+.w11-split-xl > :first-child{grid-column:1 / 6}
+.w11-split-xl > :last-child{grid-column:7 / 13}
+.w11 .w11-split-xl > .w11-lead-xl,.w11 .w11-split-xl > * > .w11-lead-xl:first-child{margin-top:0}
+@media(max-width:820px){.w11-split-xl > *{grid-column:1 / -1 !important}}
+
+/* index list: hairline rows on the grid. glyph or number on column 1, title on 2 to 5, words from 7 */
+.w11-index{list-style:none;margin:0;padding:0;border-top:1px solid var(--semantic-border-default)}
+.w11-index > li{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--w11-gap);padding:var(--space-8) 0;border-bottom:1px solid var(--semantic-border-default);align-items:center}
+.w11-index > li > :nth-child(1){grid-column:1 / 2}
+.w11-index > li > :nth-child(2){grid-column:2 / 6}
+.w11-index > li > :nth-child(3){grid-column:7 / 13}
+.w11-index-num{font-size:clamp(28px,3vw,40px);font-weight:var(--font-weight-light);color:var(--color-wi11-blue-500);line-height:1}
+.w11 .w11-index h3{font-size:clamp(20px,1.9vw,26px);font-weight:var(--font-weight-medium);margin:0}
+.w11-index p{margin:0;color:var(--semantic-text-muted)}
+.w11-index .w11-endorse,.w11-index .w11-eyebrow{display:block;margin-bottom:var(--space-2)}
+/* index list inside the reading column (columns 7 to 12): title on 7 and 8, words from 9.
+   With glyphs (--glyph), the glyph marks column 7 and the title and words stack from column 8,
+   the same rhythm as the full list: glyph on a grid line, words on the next. */
+.w11-index--two > li{grid-template-columns:repeat(6,minmax(0,1fr))}
+.w11-index--two > li > :nth-child(1){grid-column:1 / 3}
+.w11-index--two > li > :nth-child(2){grid-column:3 / 7}
+.w11-index--two > li > :nth-child(3){grid-column:3 / 7}
+.w11-index--two.w11-index--glyph > li{align-items:start;row-gap:var(--space-2)}
+.w11-index--two.w11-index--glyph > li > :nth-child(1){grid-column:1 / 2;grid-row:1 / 3}
+.w11-index--two.w11-index--glyph > li > :nth-child(2),.w11-index--two.w11-index--glyph > li > :nth-child(3){grid-column:2 / 7}
+/* lights in place of a number: they show the step's place in the sequence */
+.w11-index--lights > li > :nth-child(1){align-self:center}
+@media(max-width:820px){
+  .w11-index--lights > li{grid-template-columns:auto minmax(0,1fr);column-gap:var(--space-5);row-gap:var(--space-2);align-items:start}
+  .w11-index--lights > li > :nth-child(1){grid-column:1 / 2 !important;grid-row:1 / 3 !important;align-self:start;padding-top:.5em}
+  .w11-index--lights > li > :nth-child(n+2){grid-column:2 / 3 !important}
+}
+@media(max-width:700px){
+  .w11-index > li{grid-template-columns:44px minmax(0,1fr);row-gap:var(--space-2);align-items:start}
+  .w11-index > li > :nth-child(1){grid-column:1 / 2;grid-row:1 / 3}
+  .w11-index > li > :nth-child(2),.w11-index > li > :nth-child(3){grid-column:2 / 3}
+  .w11-index--lights > li{grid-template-columns:auto minmax(0,1fr);column-gap:var(--space-5)}
+  .w11-index--two > li{grid-template-columns:minmax(0,1fr)}
+  .w11-index--two > li > *{grid-column:1 / -1 !important;grid-row:auto !important}
+  .w11-index--two.w11-index--glyph > li{grid-template-columns:44px minmax(0,1fr)}
+  .w11-index--two.w11-index--glyph > li > :nth-child(1){grid-column:1 / 2 !important;grid-row:1 / 3 !important}
+  .w11-index--two.w11-index--glyph > li > :nth-child(n+2){grid-column:2 / 3 !important}
+}
+
+/* pair: two large blocks on the grid (columns 1 to 5 and 7 to 12, column 6 left as air), divider centered in column 6 */
+.w11-pair{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--w11-gap);border-top:1px solid var(--semantic-border-default)}
+.w11-pair > *{grid-column:1 / 6;padding:var(--space-10) 0;position:relative;display:flex;flex-direction:column;align-items:flex-start}
+.w11-pair > * > .w11-arrow{margin-top:auto}
+/* the two halves line up row by row (glyph, name, headline, words, status, link), whatever wraps:
+   each half takes the same six rows of the pair. Without subgrid, links still sit on one line at the bottom. */
+@supports (grid-template-rows:subgrid){
+  .w11-pair > *{display:grid;grid-row:1 / span 6;grid-template-rows:subgrid;row-gap:0;align-content:start}
+  .w11-pair > * > *{grid-column:1;justify-self:start}
+  .w11-pair > * > .w11-glyph-box{grid-row:1}
+  .w11-pair > * > .w11-endorse,.w11-pair > * > .w11-eyebrow{grid-row:2;align-self:end}
+  .w11-pair > * > h3{grid-row:3}
+  .w11-pair > * > p{grid-row:4}
+  .w11-pair > * > .w11-status{grid-row:5}
+  .w11-pair > * > .w11-arrow{grid-row:6;align-self:end;margin-top:0}
+}
+.w11-pair > * + *{grid-column:7 / 13}
+.w11-pair > * + *::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--w11-gap) * -0.5 - (100% + var(--w11-gap)) / 6 / 2);border-left:1px solid var(--semantic-border-default)}
+.w11-pair h3{font-size:clamp(24px,2.5vw,34px);font-weight:var(--font-weight-light);line-height:1.15;margin:var(--space-4) 0}
+.w11-pair p{margin:0 0 var(--space-6)}
+.w11-pair p{color:var(--semantic-text-muted);max-width:44ch}
+.w11-pair .w11-glyph{--glyph-size:52px;margin-bottom:var(--space-6)}
+.w11 .w11-pair .w11-status{margin:var(--space-5) 0 var(--space-4)}
+@media(max-width:760px){.w11-pair > *,.w11-pair > * + *{grid-column:1 / -1;grid-row:auto / span 6}.w11-pair > * + *{border-top:1px solid var(--semantic-border-default)}.w11-pair > * + *::before{display:none}}
+
+/* pillars: three equal parts on the grid (columns 1 to 4, 5 to 8, 9 to 12), each with a glyph,
+   a title and a line; their parts share rows so titles and words line up whatever wraps */
+.w11-pillars{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--w11-gap);border-top:1px solid var(--semantic-border-default)}
+.w11-pillars > li:nth-child(3n+1){grid-column:1 / 5}
+.w11-pillars > li:nth-child(3n+2){grid-column:5 / 9}
+.w11-pillars > li:nth-child(3n){grid-column:9 / 13}
+.w11-pillars > li{padding:var(--space-8) 0 0;margin:0;display:grid;grid-row:1 / span 3;grid-template-rows:subgrid;row-gap:0;align-content:start}
+.w11-pillars .w11-glyph{--glyph-size:48px;margin-bottom:var(--space-6)}
+.w11 .w11-pillars h3{font-size:clamp(22px,2vw,28px);font-weight:var(--font-weight-light);line-height:1.2;margin:0 0 var(--space-3)}
+.w11-pillars p{margin:0;color:var(--semantic-text-muted);max-width:36ch}
+@supports not (grid-template-rows:subgrid){.w11-pillars > li{display:block}}
+@media(max-width:820px){.w11-pillars > li,.w11-pillars > li:nth-child(n){grid-column:1 / -1;grid-row:auto / span 3;padding-bottom:var(--space-6);border-bottom:1px solid var(--semantic-border-default)}}
+
+/* an arrow link that moves a little on hover */
+.w11 .w11-arrow{display:inline-flex;align-items:center;gap:var(--space-2);font-weight:var(--font-weight-medium);text-decoration:none;min-height:44px}
+.w11-arrow::after{content:"\2192";transition:transform .2s var(--motion-ease)}
+.w11-arrow:hover::after{transform:translateX(4px)}
+
+/* header menu with a teaser panel; works without JavaScript */
+.w11-menu{position:relative}
+.w11-menu summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--semantic-text-muted);padding:var(--space-2) 0;min-height:44px}
+.w11-menu summary::-webkit-details-marker{display:none}
+.w11-menu summary::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s var(--motion-ease)}
+.w11-menu[open] summary::after{transform:translateY(1px) rotate(-135deg)}
+.w11-menu summary:hover,.w11-menu[open] summary{color:var(--semantic-text-link)}
+.w11-menu-panel{position:absolute;left:0;top:calc(100% + var(--space-2));width:min(360px,calc(100vw - 2 * var(--layout-gutter)));z-index:20;background:var(--semantic-surface-panel);border:1px solid var(--semantic-border-default);border-radius:var(--radius-lg);padding:var(--space-6);display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--space-4)}
+.w11-menu-panel > .w11-glyph-box{grid-row:1 / span 4}
+.w11 .w11-menu-panel .w11-status{margin:0 0 var(--space-3);gap:var(--space-1) var(--space-4)}
+.w11-menu-panel .w11-glyph{--glyph-size:40px}
+.w11 .w11-menu-panel a{color:var(--semantic-text-link)}
+.w11-menu-panel p{margin:0 0 var(--space-3);font-size:15px;color:var(--semantic-text-default)}
+.w11 .w11-menu-panel .w11-label{margin-bottom:var(--space-2)}
+@media(max-width:560px){
+  .w11-header{position:relative}
+  .w11-menu{position:static}
+  .w11-menu-panel{left:var(--layout-gutter);right:var(--layout-gutter);width:auto;top:100%}
+}
+
+/* reveal: a gentle fade and rise as a section enters. Visible without JavaScript;
+   a script adds .w11-js to <html> and .is-in to each part as it comes into view. */
+.w11-js .w11-reveal{opacity:0;transform:translateY(16px);transition:opacity var(--motion-reveal) var(--motion-ease),transform var(--motion-reveal) var(--motion-ease)}
+.w11-js .w11-reveal.is-in{opacity:1;transform:none}
+
+/* the closing footer: the wordmark at scale, links on the grid */
+.w11-footer-xl{padding:clamp(var(--space-14),8vw,var(--space-24)) 0 var(--space-10);border-top:1px solid var(--semantic-border-default);font-size:var(--font-size-small);color:var(--semantic-text-muted)}
+.w11-footer-xl .w11-footer-mark .w11-wordmark{display:block;font-size:clamp(48px,13vw,176px);margin:0 0 var(--space-10);overflow-wrap:normal}
+.w11-footer-xl .w11-footer-row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--w11-gap);row-gap:var(--space-4);align-items:start}
+.w11-footer-xl .w11-footer-row > :nth-child(1){grid-column:1 / 6}
+.w11-footer-xl .w11-footer-row > :nth-child(2){grid-column:7 / 11}
+.w11-footer-xl .w11-footer-row > :nth-child(3){grid-column:11 / 13;justify-self:end}
+@media(max-width:820px){.w11-footer-xl .w11-footer-row > *{grid-column:1 / -1 !important;justify-self:start !important}}
+.w11-footer-xl a{color:var(--semantic-text-muted)}
+.w11-footer-xl a:hover{color:var(--semantic-text-link)}
+
+@media print{.w11-js .w11-reveal{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .w11-dot-field circle{animation:none}
+  .w11-dot-morph circle{transition:none}
+  .w11-js .w11-reveal .w11-lights i.on,.w11-js .w11-reveal .w11-status li.on::before{background:var(--dot-on);transition:none}
+  .w11-js .w11-reveal{opacity:1;transform:none;transition:none}
+  .w11-arrow::after,.w11-menu summary::after{transition:none}
+}

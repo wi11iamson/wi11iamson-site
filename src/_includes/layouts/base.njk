@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if title %}{{ title }} · wi11iamson{% else %}wi11iamson · {{ site.tagline }}{% endif %}</title>
+<meta name="description" content="{{ description or site.description }}">
+{% if not site.launched %}<meta name="robots" content="noindex, nofollow">{% endif %}
+{% if page.url != "/404.html" %}<link rel="canonical" href="{{ site.url }}{{ page.url }}">{% endif %}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="wi11iamson">
+<meta property="og:title" content="{{ title or 'wi11iamson' }}">
+<meta property="og:description" content="{{ description or site.description }}">
+<meta property="og:url" content="{{ site.url }}{{ page.url }}">
+<meta property="og:image" content="{{ site.url }}/assets/marks/mark-1024.png">
+<meta property="og:image:alt" content="The wi11iamson mark: a W drawn in lit dots on a five by five grid">
+<meta name="theme-color" content="#F6F5F0">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/assets/marks/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/marks/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/marks/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/ibm-plex-sans-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add("w11-js");setTimeout(function(){if(!window.w11Ready)document.documentElement.classList.remove("w11-js")},2500)</script>
+<link rel="stylesheet" href="/assets/kit/tokens.css">
+<link rel="stylesheet" href="/assets/kit/wi11iamson.css">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="w11">
+{% include "partials/sprite.svg" %}
+<a class="w11-skip" href="#main">Skip to content</a>
+{% include "partials/header.njk" %}
+<main id="main">
+{{ content | safe }}
+</main>
+{% include "partials/footer.njk" %}
+<script src="/assets/site.js" defer></script>
+<script src="/assets/dot-morph.js" defer></script>
+</body>
+</html>

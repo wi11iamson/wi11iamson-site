@@ -1,0 +1,31 @@
+---
+layout: layouts/base.njk
+title: Contact
+description: Tell wi11iamson about one task that takes more time than it should.
+permalink: /contact/
+headLabel: Contact
+headTitle: Tell us about one task.
+headLead: The piece of work that takes more time than it should. You'll get a reply with a few questions and a small, safe way to try it.
+---
+{% include "partials/page-head.njk" %}
+
+<section class="w11-space w11-rule" aria-labelledby="email-title">
+ <div class="w11-wrap-wide w11-split-xl w11-reveal">
+  <div>
+   <p class="w11-label">Email</p>
+   <h2 id="email-title" class="w11-visually-hidden">Send an email</h2>
+   <p><a class="w11-address" href="mailto:{{ site.contactEmail }}?subject=One%20task">{{ site.contactEmail }}</a></p>
+   <p class="w11-muted w11-small">Used only to reply to you.</p>
+  </div>
+  <div>
+   <h2 id="include-title" class="w11-label">It helps to include</h2>
+   <ul class="w11-index w11-index--two" aria-labelledby="include-title">
+    <li><h3>What the task is</h3><p>A sentence or two is plenty.</p></li>
+    <li><h3>Who does it today</h3><p>Their role is enough.</p></li>
+    <li><h3>Where the information lives</h3><p>A spreadsheet, your accounting system, a shared inbox.</p></li>
+    <li><h3>Advisory, a workshop, or not sure</h3><p>Not sure is a fine answer.</p></li>
+    <li><h3>Products beta</h3><p>Say so if you'd like to hear when the first products open.</p></li>
+   </ul>
+  </div>
+ </div>
+</section>

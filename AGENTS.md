@@ -3,7 +3,7 @@
 Read this first. It is how agents and people work in this repo. It follows the wi11iamson operating plan (wi11iamson-brand/operating/), and the agent-ready check reads it.
 
 ## Purpose
-Jordan's personal resume site at jordan.wi11iamson.com, built by GitHub Pages with Jekyll.
+The public wi11iamson website: advisory, workshops and the products teaser. Built with Eleventy from the wi11iamson design kit and published to GitHub Pages by a workflow. Jordan's old resume site is kept on the `resume-site` branch.
 
 ## Owner
 jordan
@@ -15,19 +15,22 @@ jordan
 ## Doors
 Two-way doors (go ahead, then log it in DECISIONS.md or the pull request): drafts, branches, pull requests, evals, review comments, private previews.
 One-way doors (prepare, then stop for Jordan's yes): send, spend, publish, delete, merge-main, contact-people, access-change, sign, client-data. Full list: wi11iamson-brand/operating/policy/doors.yaml.
-Merging to `main` publishes the live site, so every merge is a publish door. Anything about Jordan's work history or contact details goes up only in his words.
+Merging to `main` publishes the live site, so every merge is a publish door. Nothing on the site names Jordan or his employer, names a customer, gives a price or names a product before it's public. Contact details go up only in his words.
 
 ## Build and test
 ```
-bundle exec jekyll serve   # local preview; see CLAUDE.md
-# GitHub Pages builds main automatically.
+npm ci
+npm run build     # Eleventy into _site/
+npm run check     # site checks; blocks the deploy until the contact address is confirmed
+npm run preview   # a private preview copy in _preview/
 ```
+The kit is copied in with `scripts/sync-kit.sh <path to wi11iamson-brand>`.
 
 ## Evals
-Not applicable: a static personal site. Before a merge, preview locally and check links.
+Before a merge: `npm run check`, brand-check (`brand_lint.py --audience public --mode parent`) and experience-check (`experience_lint.py --mode parent`) on every built page, axe with no violations. The skills and their evals live in wi11iamson-brand (plugins/brand-check).
 
 ## Data
-Public personal profile. Nothing private, and nothing about his employer beyond what he has published.
+Public marketing pages only. No forms, no cookies, no analytics; nothing about customers or prices.
 
 ## Brand
 Write wi11iamson in lowercase everywhere. Never use the word "scary"; use "overwhelming". Run brand-check on anything customers will see.

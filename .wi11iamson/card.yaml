@@ -1,10 +1,10 @@
 # Grounding card (wi11iamson Constitution, "The grounding card"). One per repo.
-purpose: "Jordan's personal resume site at jordan.wi11iamson.com, built by GitHub Pages with Jekyll."
+purpose: "The public wi11iamson website (advisory, workshops, products teaser), Eleventy on GitHub Pages."
 owner: jordan
 data_class: public
-dhm: "n/a"  # personal
-evals: "n/a, a static personal site with no code to test"
-price_vs_run_cost: "n/a, personal"
+dhm: "Delight: a first-time visitor knows who, what and why at a glance. Hard to copy: the dot system. Margin: static pages, no run cost."
+evals: "brand-check and experience-check (wi11iamson-brand) on every built page; npm run check"
+price_vs_run_cost: "n/a, free GitHub Pages hosting"
 one_way_doors: [send, spend, publish, delete, merge-main, contact-people, access-change, sign, client-data]
 feedback_channel: "Jordan's edits"
-loop: "Jordan's edits; keeps his public profile current"
+loop: "Jordan's reviews become experience rules and eval cases in the design kit"
