@@ -23,7 +23,7 @@ const goodForm = `<form id="contact-form" action="https://forms.wi11iamson.ai/co
 function build(pages, js) {
   js = js || {};
   const dir = mkdtempSync(join(tmpdir(), "legal-"));
-  const hasForm = Object.values(pages).some((b) => /<form\b/.test(b));
+  const hasForm = Object.values(pages).some((b) => /<form\b(?![^>]*data-local)/.test(b));
   const privacy = hasForm ? "<p>The form goes to our own small service, which emails it to us and keeps nothing. Example Cloud runs our form service.</p>" : "<p>When you email us, we receive your email.</p>";
   const all = { "index.html": "<p>Home</p>", "privacy/index.html": privacy, ...pages };
   const listed = Object.keys(all).filter((p) => p.endsWith(".html") && !/^404|thanks/.test(p)).map((p) => `- [x](https://wi11iamson.ai/${p.replace(/index\.html$/, "")})`).join("\n");
@@ -121,8 +121,20 @@ test("requests: a stylesheet importing a font from another site fails", () => {
 test("requests: a preconnect to another site fails", () => assert.ok(has(fails({ "a/index.html": '<link rel="preconnect" href="https://fonts.gstatic.com">' }), /from another site/)));
 test("words: the retired word fails", () => assert.ok(has(fails({ "a/index.html": "<p>AI can feel scary</p>" }), /retired word/)));
 
+// A local form only filters the page (the release log's controls). Found when the release log branch
+// met the contact form branch (Dec 21): the checks read every form as a contact form.
+const localForm = `<form class="w11-rl-controls" data-local aria-label="Filter"><label><span>Version</span><select data-v><option>All</option></select></label>
+<input type="search" aria-label="Search the notes"><button type="button">All</button></form>`;
+test("local form: a filter form that sends nothing passes", () => assert.deepEqual(fails({ "releases/index.html": localForm }).fails, []));
+test("local form: one with an action fails", () => assert.ok(has(fails({ "releases/index.html": localForm.replace("data-local", 'data-local action="https://example.com/"') }), /local form has an action/)));
+test("local form: one with a send button fails", () => assert.ok(has(fails({ "releases/index.html": localForm.replace('type="button"', 'type="submit"') }), /local form has a send button/)));
+test("local form: a button with no type fails, since it sends the form", () => assert.ok(has(fails({ "releases/index.html": localForm.replace(' type="button"', "") }), /local form has a send button/)));
+test("local form: a formaction fails", () => assert.ok(has(fails({ "releases/index.html": localForm.replace('type="button"', 'type="button" formaction="https://example.com/"') }), /local form has a send button/)));
+test("local form: one with named fields fails", () => assert.ok(has(fails({ "releases/index.html": localForm.replace("data-v", 'name="email"') }), /local form has named fields/)));
+test("labels: a field with no label fails, even in a local form", () => assert.ok(has(fails({ "releases/index.html": localForm.replace(' aria-label="Search the notes"', "") }), /has no label/)));
+
 // the real site, built from src/
-for (const [label, env] of [["form off", {}], ["form in preview", { CONTACT_FORM_PREVIEW: "1" }]]) {
+for (const [label, env] of [["form off", {}], ["form in preview", { CONTACT_FORM_PREVIEW: "1" }], ["release log in preview", { RELEASE_LOG_PREVIEW: "1" }]]) {
   test(`the real site passes with the ${label}`, async () => {
     const out = mkdtempSync(join(tmpdir(), "site-"));
     try {
@@ -131,8 +143,10 @@ for (const [label, env] of [["form off", {}], ["form in preview", { CONTACT_FORM
       const real = JSON.parse(readFileSync(new URL("../src/_data/site.json", import.meta.url)));
       assert.deepEqual(checkBuilt(out, real, env).fails, []);
       const contact = readFileSync(join(out, "contact/index.html"), "utf8");
-      assert.equal(/<form\b/.test(contact), label !== "form off", "form shows only when on");
+      assert.equal(/<form\b/.test(contact), label === "form in preview", "form shows only when on");
       assert.ok(!/Products beta/.test(contact), "the choice reads Products");
+      const llms = readFileSync(join(out, "llms.txt"), "utf8");
+      assert.equal(/\/releases\//.test(llms), label === "release log in preview", "llms.txt lists the release log only once it has a page");
     } finally { rmSync(out, { recursive: true }); }
   });
 }

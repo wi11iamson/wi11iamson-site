@@ -38,6 +38,12 @@ export default function (eleventyConfig) {
     return words.length < 3 ? words.join(" ") : words.slice(0, -1).join(" ") + "\u00a0" + words[words.length - 1];
   });
 
+  // Release notes (RELEASE-NOTES.md): a note line with only **bold** and https links. Dates use longDate below.
+  eleventyConfig.addFilter("noteInline", (text) => String(text ?? "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2">$1</a>'));
+
   // A front-matter date as "December 21, 2026" (longDate) or "2026-12-21" (isoDate), for the legal pages'
   // "Last updated" line. YAML reads an unquoted 2026-12-21 as a Date, so both kinds are handled; anything
   // else fails the build rather than printing "undefined" (Jordan caught that on the live pages, Dec 21).

@@ -2,6 +2,7 @@
 
 Two-way door choices, newest first. One line each: date, who (agent id or person), the choice, why.
 
+- 2026-12-21, claude (builder, for jordan): Releases, at Jordan's ask ("documenting github release versions with release notes. This applies to the website and any of the product offerings... an interactive release log... nothing behind the scenes."). Semver in package.json, staying 0.x until the site launches; customer-facing RELEASE-NOTES.md with first notes for 0.1.0; `npm run check` fails a version bump without notes; a pull request CI workflow; a release log page at /releases/ that isn't built until `releaseLogLive` is true (his yes). Tags `v<version>` and GitHub releases wait for his go. An independent review found no High issues; its findings were fixed (released notes can't vanish by renaming a heading, the page stacks on phones, the deploy check fails if /releases/ is built early, filter and parsing fixes).
 - 2026-12-21, claude (builder, for jordan): Home page rebuilt as prototype A, find your start, at Jordan's pick; Trust folded into About.
 - 2026-12-21, claude (builder, for jordan): Replaced the resume site with the wi11iamson website, at Jordan's word ("Just replace the existing wi11iamson-site repo"). The resume is kept on the `resume-site` branch. The custom domain is left out until Jordan picks one.
 - 2026-12-21, jordan: Pages source set to GitHub Actions; the site's address will be wi11iamson.ai.
@@ -115,3 +116,6 @@ Jordan, on the live legal pages: "all the pages have a last updated date of unde
 
 ## Review status internal (Dec 21, 2026)
 Jordan: "can we also remove the public "draft for legal review" label and make an internal note that these are still pending review? i dont think thats a huge risk. we dont have paying clients yet." The label is gone from the pages. LEGAL-REVIEW.md holds the status and the four open points; `review: draft` stays in each page's front matter. The check warns before launch, fails at launch, and fails if a page ever shows its review status.
+
+## 2026-12-21 · Release log branch meets the contact form and footer work
+Jordan asked to resolve PR #7's conflicts ("okay go resolve the conflicts and then we'll merge"). Both sides kept: the release notes check runs first, then the site and legal checks; tests cover both. Merging surfaced three latent problems that would only show once the release log went live, each fixed with a check: the log's filter controls read as a contact form (now marked `data-local`, which must send nothing), its fields wrapped in `<label>` read as unlabeled (the label rule now accepts a wrapping label or aria-label), and its dates read "Dec 21, 2026" (now `longDate`, like the legal pages). llms.txt lists the release log once it has a page, and a real-site test builds the log in preview to prove it. Release notes gained an Unreleased entry for the footer, legal pages and llms.txt.

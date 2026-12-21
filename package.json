@@ -7,9 +7,11 @@
   "scripts": {
     "start": "eleventy --serve",
     "build": "eleventy",
-    "check": "node scripts/check-site.mjs _site && node scripts/check-legal.mjs _site",
+    "check": "node scripts/check-release-notes.mjs && node scripts/check-site.mjs _site && node scripts/check-legal.mjs _site",
+    "check:releases": "node scripts/check-release-notes.mjs",
     "test": "node --test test/*.test.mjs services/contact/test/*.test.mjs",
     "preview": "node scripts/make-preview.mjs _site _preview",
+    "preview:releases": "RELEASE_LOG_PREVIEW=1 eleventy --output=_preview_releases",
     "preview:form": "CONTACT_FORM_PREVIEW=1 eleventy && CONTACT_FORM_PREVIEW=1 npm run check && node scripts/make-preview.mjs _site _preview"
   },
   "engines": { "node": ">=20" },

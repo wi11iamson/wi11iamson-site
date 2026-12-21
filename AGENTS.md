@@ -21,8 +21,8 @@ Merging to `main` publishes the live site, so every merge is a publish door. Not
 ```
 npm ci
 npm run build     # Eleventy into _site/
-npm run check     # site checks, plus the legal and privacy checks (scripts/check-legal.mjs)
-npm test          # the checks' own tests and the contact receiver's tests
+npm run check     # release notes, site checks, then the legal and privacy checks (scripts/check-legal.mjs)
+npm test          # the release notes reader, the checks' own tests and the contact receiver's tests
 npm run preview:form  # a private preview with the contact form drawn but never sending
 npm run preview   # a private preview copy in _preview/
 ```
@@ -34,6 +34,14 @@ Before a merge: `npm run check`, brand-check (`brand_lint.py --audience public -
 ## Data
 Public marketing pages only. One contact form, posting to our own receiver (`services/contact`, a container for Azure Container Apps that emails hello@ and keeps nothing); no form service from another company (Jordan, Dec 21: "we don't need formspree" and "we want to submit this from the form. not force them to open their email client."). The form shows only once `contactEndpoint` is set in src/_data/site.json. No cookies, no browser storage, no analytics, nothing loaded from other sites (`scripts/check-legal.mjs` enforces all of this). Nothing about customers or prices. The privacy notice must match what the site does: change both together.
 
+## Releases
+Same rules as every wi11iamson product; the full rule book is `tools/monorepo/RELEASES.md` in the wi11iamson monorepo.
+- Semver in `package.json`. Below 1.0.0 until `launched` turns true in `src/_data/site.json`, then 1.0.0. MAJOR: a redesign or a new address. MINOR: a new page or section. PATCH: copy, layout and accessibility fixes.
+- `RELEASE-NOTES.md` is what visitors read: plain words, sections New, Improved, Fixed, Heads up, newest first. Nothing behind the scenes (tests, builds, file names, refactors); that goes in DECISIONS.md or the pull request.
+- Each pull request a visitor would notice adds a line under `## Unreleased`. A pull request that is a release bumps the version and moves those lines under `## <version> - <date>`. `npm run check` (CI and the deploy) fails a version bump without notes, and notes that read as build talk.
+- Jordan's merge publishes the site and approves the release. The tag `v<version>` and the GitHub release, with that version's notes as its body, are cut only after he says go.
+- The release log page is `src/releases.njk`, rendered from the notes (and from any public product notes in `releases/`). It has no URL until `releaseLogLive` is true in `src/_data/site.json`, which is Jordan's yes. Private preview: `npm run preview:releases`. Its filter script `src/assets/release-log.js` and the reader `lib/release-notes.js` are copies of the monorepo's; change both together.
+
 ## Brand
 Write wi11iamson in lowercase everywhere. Never use the word "scary"; use "overwhelming". Run brand-check on anything customers will see.
 
@@ -43,4 +51,5 @@ Write wi11iamson in lowercase everywhere. Never use the word "scary"; use "overw
 - [ ] Independent review by a different agent or person; High findings fixed
 - [ ] brand-check passes for anything a wi11iamson customer will see
 - [ ] Run cost logged; price never below run cost
+- [ ] Release notes: a line under Unreleased for anything a visitor would notice; a version bump has its notes
 - [ ] DECISIONS.md updated; Jordan's yes recorded for any one-way door

@@ -100,10 +100,34 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
 
     // form: posts only to our own receiver (services/contact) over https, never a form service
     const forms = [...html.matchAll(/<form\b[^>]*>[\s\S]*?<\/form>/g)].map((m) => m[0]);
+    // every field has a name a screen reader can say: a <label for>, a <label> around it, or aria-label(ledby)
+    const labelCheck = (form) => {
+      const wrappers = [...form.matchAll(/<label\b[^>]*>[\s\S]*?<\/label>/g)].map((m) => m[0]);
+      for (const f of form.matchAll(/<(input|textarea|select)\b[^>]*>/g)) {
+        const tag = f[0], type = attr(tag, "type") || "";
+        if (["hidden", "submit", "button"].includes(type)) continue;
+        const id = attr(tag, "id");
+        const named = (id && form.includes(`for="${id}"`)) || wrappers.some((w) => w.includes(tag))
+          || /\saria-label="[^"]+"/.test(tag) || /\saria-labelledby="[^"]+"/.test(tag);
+        if (!named) fails.push(`${name}: form field ${attr(tag, "name") || tag} has no label`);
+      }
+    };
     for (const form of forms) {
-      formPages.push(name);
       const open = form.match(/<form\b[^>]*>/)[0];
       const action = attr(open, "action") || "";
+      // a local form (data-local) only filters what's on the page, like the release log's: it must not
+      // be able to send anything, and it gets the label rule only (found when the two branches met, Dec 21)
+      if (/\sdata-local\b/.test(open)) {
+        if (action || /method=/i.test(open)) fails.push(`${name}: a local form has an action or method, so it can send`);
+        // a <button> with no type sends the form too, and formaction or form= can point one elsewhere
+        const sends = [...form.matchAll(/<button\b[^>]*>/g)].some((m) => attr(m[0], "type") !== "button")
+          || /<input\b[^>]*type="(?:submit|image)"/.test(form) || /\sformaction=|\sform="/.test(form);
+        if (sends) fails.push(`${name}: a local form has a send button`);
+        if (/<(?:input|textarea|select)\b[^>]*\sname="/.test(form)) fails.push(`${name}: a local form has named fields, so it could send them`);
+        labelCheck(form);
+        continue;
+      }
+      formPages.push(name);
       const preview = /data-preview="true"/.test(open);
       if (preview) {
         if (env.CONTACT_FORM_PREVIEW !== "1") fails.push(`${name}: a preview form (sends nothing) is in a real build`);
@@ -118,13 +142,7 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
         else if (!ownHosts.has(host)) fails.push(`${name}: form posts to ${host}, which isn't our own receiver (contactEndpointHosts)`);
         if (!/method="post"/i.test(open)) fails.push(`${name}: form doesn't use method="post"`);
       }
-      for (const f of form.matchAll(/<(input|textarea|select)\b[^>]*>/g)) {
-        const tag = f[0], type = attr(tag, "type") || "";
-        if (["hidden", "submit", "button"].includes(type)) continue;
-        const id = attr(tag, "id");
-        const wrapped = type === "radio" || type === "checkbox";
-        if (!wrapped && !(id && form.includes(`for="${id}"`))) fails.push(`${name}: form field ${attr(tag, "name") || tag} has no label`);
-      }
+      labelCheck(form);
       for (const field of ["name", "email", "message"]) {
         const tag = (form.match(new RegExp(`<(?:input|textarea)\\b[^>]*name="${field}"[^>]*>`)) || [])[0];
         if (!tag) fails.push(`${name}: form has no ${field} field`);
