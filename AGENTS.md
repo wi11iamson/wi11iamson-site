@@ -21,7 +21,9 @@ Merging to `main` publishes the live site, so every merge is a publish door. Not
 ```
 npm ci
 npm run build     # Eleventy into _site/
-npm run check     # site checks; blocks the deploy until the contact address is confirmed
+npm run check     # site checks, plus the legal and privacy checks (scripts/check-legal.mjs)
+npm test          # the checks' own tests and the contact receiver's tests
+npm run preview:form  # a private preview with the contact form drawn but never sending
 npm run preview   # a private preview copy in _preview/
 ```
 The kit is copied in with `scripts/sync-kit.sh <path to wi11iamson-brand>`.
@@ -30,7 +32,7 @@ The kit is copied in with `scripts/sync-kit.sh <path to wi11iamson-brand>`.
 Before a merge: `npm run check`, brand-check (`brand_lint.py --audience public --mode parent`) and experience-check (`experience_lint.py --mode parent`) on every built page, axe with no violations. The skills and their evals live in wi11iamson-brand (plugins/brand-check).
 
 ## Data
-Public marketing pages only. No forms, no cookies, no analytics; nothing about customers or prices.
+Public marketing pages only. One contact form, posting to our own receiver (`services/contact`, a container for Azure Container Apps that emails hello@ and keeps nothing); no form service from another company (Jordan, Dec 21: "we don't need formspree" and "we want to submit this from the form. not force them to open their email client."). The form shows only once `contactEndpoint` is set in src/_data/site.json. No cookies, no browser storage, no analytics, nothing loaded from other sites (`scripts/check-legal.mjs` enforces all of this). Nothing about customers or prices. The privacy notice must match what the site does: change both together.
 
 ## Brand
 Write wi11iamson in lowercase everywhere. Never use the word "scary"; use "overwhelming". Run brand-check on anything customers will see.

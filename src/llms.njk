@@ -1,0 +1,27 @@
+---
+permalink: /llms.txt
+eleventyExcludeFromCollections: true
+---
+{#- llms.txt (llmstxt.org): a plain summary of this public site for AI agents. Built from the pages'
+    own titles and descriptions, so it can't drift from them. Public content only: no prices, no
+    names of people, nothing internal. scripts/check-legal.mjs checks it. -#}
+{%- set main = ["/advisory/", "/workshops/", "/about/", "/contact/"] -%}
+{%- set legal = ["/privacy/", "/terms/", "/accessibility/"] -%}
+# wi11iamson
+
+> {{ site.description | safe }}
+
+wi11iamson (say it like "williamson") is an AI company based in the Minneapolis area. It helps any business try AI on one task at a time, on its own work and tools, with its people in charge. The work comes in three forms: advisory (a done-with-you pilot), workshops for teams new to AI, and small products, each released in stages from beta to general availability.
+
+To start a conversation, email {{ site.contactEmail }} with one task that takes more time than it should: what it is, who does it today and where the information lives.
+
+## Pages
+{% for url in main %}{% for p in collections.all %}{% if p.url == url %}
+- [{{ p.data.title | safe }}]({{ site.url }}{{ p.url }}): {{ p.data.description | safe }}
+{%- endif %}{% endfor %}{% endfor %}
+- [Home]({{ site.url }}/): {{ site.description | safe }}
+
+## Optional
+{% for url in legal %}{% for p in collections.all %}{% if p.url == url %}
+- [{{ p.data.title | safe }}]({{ site.url }}{{ p.url }}): {{ p.data.description | safe }}
+{%- endif %}{% endfor %}{% endfor %}
