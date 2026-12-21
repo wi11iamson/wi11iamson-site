@@ -60,3 +60,6 @@ Two-way door, from a teammate's review of the live site, weighed against the bra
 3. **Each promise said once.** "Small, safe first try" is on the home closing only; "this week" on the home first-task heading and the Contact heading; "this month" on the Advisory pilot heading. "Today if you can" is gone.
 4. **About claims only what's promised.** "Early on, you see drafts" (not before planning), and the data commitment's example restates the written note rather than a new guarantee.
 5. **The mailto body uses CRLF** (`%0D%0A`) line breaks.
+
+## Dec 21: location on About
+Jordan (Dec 21): "A location would be useful. On the about us page, make it clear that were in the minneapolis area." Added one line to About, "We're based in the Minneapolis area." His words: "I don't need my name on the site." and "No promise on reply time right now." Neither is added.
