@@ -236,10 +236,10 @@ html:not(.w11-js) .w11-finder-controls:not(.is-ready){display:none}
 .w11-rl-controls[hidden]{display:none}
 .w11-rl-ctl{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
 .w11-rl-products{grid-column:1 / 8}
-.w11-rl-version{grid-column:8 / 10}
+.w11-rl-ver-ctl{grid-column:8 / 10}
 .w11-rl-search{grid-column:10 / 13}
 .w11-rl-kinds{grid-column:1 / -1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-5)}
-@media(max-width:900px){.w11-rl-products,.w11-rl-version,.w11-rl-search{grid-column:1 / -1}}
+@media(max-width:900px){.w11-rl-products,.w11-rl-ver-ctl,.w11-rl-search{grid-column:1 / -1}}
 .w11-rl-label{font-size:var(--font-size-caption);font-weight:var(--font-weight-medium);color:var(--semantic-text-muted)}
 .w11-rl-chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 .w11-rl-chip{font:inherit;font-size:var(--font-size-small);min-height:36px;padding:0 14px;border-radius:var(--radius-pill);cursor:pointer;

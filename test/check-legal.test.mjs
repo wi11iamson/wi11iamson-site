@@ -128,6 +128,8 @@ const localForm = `<form class="w11-rl-controls" data-local aria-label="Filter">
 test("local form: a filter form that sends nothing passes", () => assert.deepEqual(fails({ "releases/index.html": localForm }).fails, []));
 test("local form: one with an action fails", () => assert.ok(has(fails({ "releases/index.html": localForm.replace("data-local", 'data-local action="https://example.com/"') }), /local form has an action/)));
 test("local form: one with a send button fails", () => assert.ok(has(fails({ "releases/index.html": localForm.replace('type="button"', 'type="submit"') }), /local form has a send button/)));
+test("local form: a button with no type fails, since it sends the form", () => assert.ok(has(fails({ "releases/index.html": localForm.replace(' type="button"', "") }), /local form has a send button/)));
+test("local form: a formaction fails", () => assert.ok(has(fails({ "releases/index.html": localForm.replace('type="button"', 'type="button" formaction="https://example.com/"') }), /local form has a send button/)));
 test("local form: one with named fields fails", () => assert.ok(has(fails({ "releases/index.html": localForm.replace("data-v", 'name="email"') }), /local form has named fields/)));
 test("labels: a field with no label fails, even in a local form", () => assert.ok(has(fails({ "releases/index.html": localForm.replace(' aria-label="Search the notes"', "") }), /has no label/)));
 

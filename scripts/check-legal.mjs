@@ -119,7 +119,10 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
       // be able to send anything, and it gets the label rule only (found when the two branches met, Dec 21)
       if (/\sdata-local\b/.test(open)) {
         if (action || /method=/i.test(open)) fails.push(`${name}: a local form has an action or method, so it can send`);
-        if (/<button\b[^>]*type="submit"/.test(form) || /<input\b[^>]*type="submit"/.test(form)) fails.push(`${name}: a local form has a send button`);
+        // a <button> with no type sends the form too, and formaction or form= can point one elsewhere
+        const sends = [...form.matchAll(/<button\b[^>]*>/g)].some((m) => attr(m[0], "type") !== "button")
+          || /<input\b[^>]*type="(?:submit|image)"/.test(form) || /\sformaction=|\sform="/.test(form);
+        if (sends) fails.push(`${name}: a local form has a send button`);
         if (/<(?:input|textarea|select)\b[^>]*\sname="/.test(form)) fails.push(`${name}: a local form has named fields, so it could send them`);
         labelCheck(form);
         continue;
