@@ -80,7 +80,7 @@ test("an interest that isn't on the form is refused", () => assert.deepEqual(val
 test("an over-long message is refused", () => assert.ok(validate({ ...good, message: "x".repeat(3001) }).errors.includes("message")));
 test("a huge body is cut off", async () => {
   const { handler, sent } = setup();
-  assert.equal((await call(handler, { body: JSON.stringify({ ...good, message: "x".repeat(25000) }) })).status, 413);
+  assert.equal((await call(handler, { body: JSON.stringify({ ...good, message: "x".repeat(45000) }) })).status, 413);
   assert.equal(sent.length, 0);
 });
 test("broken JSON is a bad request", async () => {
@@ -126,4 +126,31 @@ test("unknown paths and methods are refused", async () => {
   assert.equal((await call(handler, { path: "/admin" })).status, 404);
   assert.equal((await call(handler, { method: "GET" })).status, 405);
   assert.equal((await call(handler, { method: "GET", path: "/healthz" })).body, "ok");
+});
+
+// review findings: each of these crashed the process or turned away a real visitor
+test("a field that isn't text can't crash it", async () => {
+  const { handler, sent } = setup();
+  const r = await call(handler, { body: JSON.stringify({ ...good, name: { toString: 1 }, _gotcha: ["x"] }) });
+  assert.equal(r.status, 422); assert.deepEqual(JSON.parse(r.body).fields, ["name"]); assert.equal(sent.length, 0);
+});
+test("an odd path like // can't crash it", async () => {
+  const { handler } = setup();
+  assert.equal((await call(handler, { path: "//" })).status, 404);
+});
+test("a long note in another script is accepted", async () => {
+  const { handler, sent } = setup();
+  const r = await call(handler, { json: false, body: { ...good, message: "日本語".repeat(1000) } });
+  assert.equal(r.status, 303); assert.equal(sent.length, 1); assert.ok(sent[0].body.includes("日本語日本語"));
+});
+test("a body over the limit gets a 413 answer, not a dropped connection", async () => {
+  const { handler } = setup();
+  const r = await call(handler, { body: "x".repeat(50000) });
+  assert.equal(r.status, 413);
+});
+test("a flood of new addresses doesn't wipe everyone's limits", () => {
+  let t = 0; const allow = createLimiter(1, 1000, () => t);
+  for (let i = 0; i < 10500; i++) allow(`a${i}`);
+  // the table stayed bounded by dropping the oldest, and recent addresses are still limited
+  assert.ok(!allow("a10499")); assert.ok(!allow("a6000"));
 });

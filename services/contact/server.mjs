@@ -9,7 +9,7 @@ import { pathToFileURL } from "node:url";
 
 export const INTERESTS = ["Advisory", "A workshop", "Products", "Not sure"];
 const LIMITS = { name: 120, email: 200, company: 160, interest: 40, message: 3000 };
-const MAX_BODY = 20_000;
+const MAX_BODY = 40_000; // bytes; a 3,000-character note in any script, form-encoded, fits
 const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
 
 export function config(env = process.env) {
@@ -25,8 +25,9 @@ export function config(env = process.env) {
 }
 
 // one line of plain text, or a message with its line breaks; no control characters
-const oneLine = (v) => String(v ?? "").replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim();
-const multiLine = (v) => String(v ?? "").replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u2028\u2029]/g, " ").trim();
+const text = (v) => (typeof v === "string" ? v : ""); // anything but text (objects, arrays) counts as empty
+const oneLine = (v) => text(v).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim();
+const multiLine = (v) => text(v).replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u2028\u2029]/g, " ").trim();
 
 export function validate(input) {
   const f = {
@@ -80,7 +81,11 @@ export function createLimiter(limit, windowMs, now = () => Date.now()) {
     const t = now(), list = (hits.get(key) || []).filter((x) => t - x < windowMs);
     if (list.length >= limit) { hits.set(key, list); return false; }
     list.push(t); hits.set(key, list);
-    if (hits.size > 10_000) hits.clear(); // a flood resets the table rather than growing it
+    if (hits.size > 10_000) {
+      // a flood of new addresses: drop the expired ones, then the oldest, never everyone's limits
+      for (const [k, v] of hits) if (!v.some((x) => t - x < windowMs)) hits.delete(k);
+      for (const k of hits.keys()) { if (hits.size <= 10_000) break; hits.delete(k); }
+    }
     return true;
   };
 }
@@ -90,14 +95,21 @@ const page = (cfg, title, text) => `<!DOCTYPE html><html lang="en"><head><meta c
 export function createHandler({ cfg = config(), send = (m) => acsSend(m, cfg), log = (...a) => console.log(...a), limiter } = {}) {
   const allow = limiter || createLimiter(cfg.rateLimit, cfg.rateWindowMs);
   return async function handle(req, res) {
+    try { await route(req, res); } catch (e) {
+      // nothing a request sends may stop the process; answer and carry on
+      log(`contact: error (${e && e.name})`);
+      if (!res.headersSent) { try { res.writeHead(500, { "Content-Type": "text/plain" }); res.end("error"); } catch { /* socket gone */ } }
+    }
+  };
+  async function route(req, res) {
     const origin = req.headers.origin || "";
     const okOrigin = cfg.allowedOrigins.includes(origin);
     const cors = okOrigin ? { "Access-Control-Allow-Origin": origin, Vary: "Origin" } : {};
     const reply = (status, headers, body) => { res.writeHead(status, { "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store", ...cors, ...headers }); res.end(body); };
-    const url = new URL(req.url, "http://x");
+    const path = String(req.url || "/").split("?")[0];
 
-    if (req.method === "GET" && url.pathname === "/healthz") return reply(200, { "Content-Type": "text/plain" }, "ok");
-    if (url.pathname !== "/contact") return reply(404, { "Content-Type": "text/plain" }, "not found");
+    if (req.method === "GET" && path === "/healthz") return reply(200, { "Content-Type": "text/plain" }, "ok");
+    if (path !== "/contact") return reply(404, { "Content-Type": "text/plain" }, "not found");
     if (req.method === "OPTIONS") {
       if (!okOrigin) return reply(403, {}, "");
       return reply(204, { "Access-Control-Allow-Methods": "POST", "Access-Control-Allow-Headers": "Content-Type, Accept", "Access-Control-Max-Age": "600" }, "");
@@ -112,10 +124,14 @@ export function createHandler({ cfg = config(), send = (m) => acsSend(m, cfg), l
       : ok ? reply(303, { Location: `${cfg.site}/contact/thanks/` }, "")
         : reply(status, { "Content-Type": "text/html; charset=utf-8" }, page(cfg, "That didn't go through", `Please go back and check the form, or email <a href="mailto:${cfg.mailTo}">${cfg.mailTo}</a>.`));
 
-    let raw = "";
+    // read bytes, decode once (no character split across chunks); past the limit, keep draining
+    // so the 413 reaches the browser instead of a dropped connection
+    const chunks = []; let size = 0;
     try {
-      for await (const chunk of req) { raw += chunk; if (raw.length > MAX_BODY) return answer(false, 413, "too_large"); }
+      for await (const chunk of req) { size += chunk.length; if (size <= MAX_BODY) chunks.push(Buffer.from(chunk)); }
     } catch { return answer(false, 400, "bad_request"); }
+    if (size > MAX_BODY) return answer(false, 413, "too_large");
+    const raw = Buffer.concat(chunks).toString("utf8");
     let input;
     try {
       const type = req.headers["content-type"] || "";
@@ -136,7 +152,7 @@ export function createHandler({ cfg = config(), send = (m) => acsSend(m, cfg), l
     try { await send(composeEmail(fields, cfg)); } catch (e) { log(`contact: send failed (${e.message})`); return answer(false, 502, "send_failed"); }
     log("contact: sent");
     return answer(true, 200);
-  };
+  }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
