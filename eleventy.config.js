@@ -38,6 +38,17 @@ export default function (eleventyConfig) {
     return words.length < 3 ? words.join(" ") : words.slice(0, -1).join(" ") + "\u00a0" + words[words.length - 1];
   });
 
+  // Release notes (RELEASE-NOTES.md): a readable date, and a note line with only **bold** and https links.
+  const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+  eleventyConfig.addFilter("niceDate", (iso) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso));
+    return m ? `${MONTHS[+m[2] - 1]} ${+m[3]}, ${m[1]}` : String(iso);
+  });
+  eleventyConfig.addFilter("noteInline", (text) => String(text ?? "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2">$1</a>'));
+
   // The wordmark, inline: lowercase, mono, only the two ones in wi11 blue.
   eleventyConfig.addShortcode("wm", () =>
     '<span class="w11-wordmark w11-inline"><span aria-hidden="true">wi<b>11</b>iamson</span><span class="w11-visually-hidden">williamson</span></span>');

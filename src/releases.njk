@@ -1,0 +1,66 @@
+---
+layout: layouts/base.njk
+title: Release log
+description: What changed in wi11iamson's website and products, release by release, in plain words.
+headLabel: Release log
+headTitle: What changed, and when.
+headLead: Every update, in plain words. Pick a product or a version to narrow it down.
+releaseLogScript: true
+---
+{# Not live until site.releaseLogLive is true (see releases.11tydata.js). Rules: AGENTS.md, Releases. #}
+{% include "partials/page-head.njk" %}
+
+<section class="w11-space w11-rule w11-rl" aria-labelledby="rl-title">
+ <div class="w11-wrap-wide">
+  <h2 id="rl-title" class="w11-visually-hidden">Releases</h2>
+  <form class="w11-rl-controls" data-rl-controls hidden aria-label="Filter the release log">
+   <div class="w11-rl-ctl w11-rl-products">
+    <span class="w11-rl-label" id="rl-products">Product</span>
+    <div class="w11-rl-chips" role="group" aria-labelledby="rl-products">
+     <button type="button" class="w11-rl-chip" data-rl-product="all" aria-pressed="true">All</button>
+     {%- for p in releases.products %}
+     <button type="button" class="w11-rl-chip" data-rl-product="{{ p.id }}" aria-pressed="false">{{ p.name }}</button>
+     {%- endfor %}
+    </div>
+   </div>
+   <label class="w11-rl-ctl w11-rl-version"><span class="w11-rl-label">Version</span>
+    <select data-rl-version><option value="all">All versions</option></select></label>
+   <label class="w11-rl-ctl w11-rl-search"><span class="w11-rl-label">Search</span>
+    <input type="search" data-rl-search placeholder="Search the notes" autocomplete="off"></label>
+   <div class="w11-rl-ctl w11-rl-kinds" role="group" aria-label="Kind of change">
+    <span class="w11-rl-label">Show</span>
+    {%- for k in releases.sections %}
+    <label class="w11-rl-kind"><input type="checkbox" data-rl-kind="{{ k }}">{{ k }}</label>
+    {%- endfor %}
+   </div>
+  </form>
+  <p class="w11-rl-count" data-rl-count aria-live="polite">Showing {{ releases.entries | length }} release{% if releases.entries | length != 1 %}s{% endif %}</p>
+  <ol class="w11-rl-log" data-rl-list>
+   {%- for e in releases.entries %}
+   {%- set aid = (e.product.id + "-" + e.version) | replace(".", "-") %}
+   <li class="w11-rl-entry w11-grid-12" id="{{ aid }}" data-rl-entry data-product="{{ e.product.id }}" data-product-name="{{ e.product.name }}" data-version="{{ e.version }}" data-kinds="{{ e.kinds | join('|') }}">
+    <div class="w11-rl-meta">
+     <p class="w11-rl-product">{{ e.product.name }}</p>
+     <p class="w11-rl-version"><a href="#{{ aid }}">{{ e.version }}</a></p>
+     <p class="w11-rl-date"><time datetime="{{ e.date }}">{{ e.date | niceDate }}</time></p>
+     <ul class="w11-rl-lights" aria-label="What this release holds">
+      {%- for k in releases.sections %}
+      <li{% if k in e.kinds %} class="on"{% endif %}><span class="w11-rl-bit" aria-hidden="true"></span>{{ k }}{% if not (k in e.kinds) %}<span class="w11-visually-hidden"> (none in this release)</span>{% endif %}</li>
+      {%- endfor %}
+     </ul>
+    </div>
+    <div class="w11-rl-body">
+     {% if e.summary %}<p class="w11-rl-summary">{{ e.summary | noteInline | safe }}</p>{% endif %}
+     {%- for s in e.sections %}
+     <section class="w11-rl-sec{% if s.name == 'Heads up' %} w11-rl-sec--heads-up{% endif %}" data-rl-section="{{ s.name }}">
+      <h3>{{ s.name }}</h3>
+      <ul>{% for item in s.items %}<li>{{ item | noteInline | safe }}</li>{% endfor %}</ul>
+     </section>
+     {%- endfor %}
+    </div>
+   </li>
+   {%- endfor %}
+  </ol>
+  <p class="w11-rl-empty" data-rl-empty hidden>No releases match these filters. Clear one to see more.</p>
+ </div>
+</section>

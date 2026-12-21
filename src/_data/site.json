@@ -7,5 +7,6 @@
   "contactEmailConfirmed": true,
   "launched": false,
   "showProducts": false,
+  "releaseLogLive": false,
   "year": 2026
 }

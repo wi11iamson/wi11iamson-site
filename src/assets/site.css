@@ -222,3 +222,53 @@ html:not(.w11-js) .w11-finder-controls:not(.is-ready){display:none}
 @media (prefers-reduced-motion:reduce){
   .w11-finder-btn,.w11-steps-lit .w11-lights i.new{transition:none}
 }
+
+/* ---------- release log (src/releases.njk) ---------- */
+.w11-rl-controls{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--w11-gap);row-gap:var(--space-4);align-items:end;
+  padding:var(--space-5) 0;border-top:1px solid var(--semantic-border-default);border-bottom:1px solid var(--semantic-border-default)}
+.w11-rl-controls[hidden]{display:none}
+.w11-rl-ctl{display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
+.w11-rl-products{grid-column:1 / 8}
+.w11-rl-version{grid-column:8 / 10}
+.w11-rl-search{grid-column:10 / 13}
+.w11-rl-kinds{grid-column:1 / -1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-5)}
+@media(max-width:900px){.w11-rl-products,.w11-rl-version,.w11-rl-search{grid-column:1 / -1}}
+.w11-rl-label{font-size:var(--font-size-caption);font-weight:var(--font-weight-medium);color:var(--semantic-text-muted)}
+.w11-rl-chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.w11-rl-chip{font:inherit;font-size:var(--font-size-small);min-height:36px;padding:0 14px;border-radius:var(--radius-pill);cursor:pointer;
+  border:1px solid var(--semantic-border-default);background:var(--semantic-surface-panel);color:var(--semantic-text-default)}
+.w11-rl-chip:hover{background:var(--semantic-action-secondary-hover)}
+.w11-rl-chip[aria-pressed="true"]{background:var(--semantic-action-primary);border-color:var(--semantic-action-primary);color:var(--semantic-text-on-blue)}
+.w11-rl select,.w11-rl input[type=search]{font:inherit;font-size:15px;min-height:40px;padding:0 var(--space-3);width:100%;
+  border:1px solid var(--semantic-border-default);border-radius:var(--radius-md);background:var(--semantic-surface-panel);color:var(--semantic-text-default)}
+.w11-rl-kind{display:inline-flex;align-items:center;gap:var(--space-2);font-size:var(--font-size-small);cursor:pointer}
+.w11-rl-kind input{width:18px;height:18px;margin:0;accent-color:var(--semantic-action-primary)}
+.w11-rl-count{font-size:var(--font-size-small);color:var(--semantic-text-muted);margin:var(--space-4) 0 0}
+.w11-rl-log{list-style:none;margin:0;padding:0}
+.w11-rl-entry{padding:var(--space-10) 0;border-bottom:1px solid var(--semantic-border-default);scroll-margin-top:var(--space-6)}
+.w11-rl-entry[hidden]{display:none}
+.w11-rl-meta{grid-column:1 / 4}
+.w11-rl-body{grid-column:4 / 13}
+.w11 .w11-rl-meta p{margin:0}
+.w11-rl-product{font-size:var(--font-size-small);font-weight:var(--font-weight-medium);color:var(--semantic-text-accent)}
+.w11 .w11-rl-version{font-family:var(--font-family-mono);font-size:28px;font-weight:var(--font-weight-medium);letter-spacing:-0.02em;margin:2px 0 4px}
+.w11-rl-version a{color:inherit;text-decoration:none}
+.w11-rl-version a:hover{text-decoration:underline}
+.w11 .w11-rl-date{font-size:var(--font-size-small);color:var(--semantic-text-muted);margin-bottom:var(--space-4)}
+.w11-rl-lights{list-style:none;margin:var(--space-4) 0 0;padding:0;display:grid;grid-template-columns:repeat(2,max-content);gap:6px var(--space-4);
+  font-size:var(--font-size-caption);color:var(--semantic-text-muted)}
+.w11-rl-lights li{display:flex;align-items:center;gap:var(--space-2)}
+.w11-rl-bit{width:var(--dot-light);height:var(--dot-light);border-radius:50%;background:var(--dot-off);flex:none}
+.w11-rl-lights .on{color:var(--semantic-text-default)}
+.w11-rl-lights .on .w11-rl-bit{background:var(--dot-on)}
+.w11 .w11-rl-summary{font-size:clamp(18px,1.8vw,var(--font-size-lead));line-height:1.45;margin:0 0 var(--space-6);max-width:52ch}
+.w11-rl-sec{margin:0 0 var(--space-5)}
+.w11-rl-sec[hidden]{display:none}
+.w11 .w11-rl-sec h3{font-size:var(--font-size-small);font-weight:var(--font-weight-semibold);margin:0 0 var(--space-2)}
+.w11 .w11-rl-sec--heads-up h3{color:var(--semantic-text-accent)}
+.w11-rl-sec ul{margin:0;padding:0 0 0 var(--space-5);max-width:68ch}
+.w11-rl-sec li{margin:0 0 6px}
+.w11-rl-sec li::marker{color:var(--dot-on)}
+.w11-rl-empty{padding:var(--space-12) 0;color:var(--semantic-text-muted)}
+.w11-rl-empty[hidden]{display:none}
+@media(max-width:820px){.w11-rl-meta{margin-bottom:var(--space-4)}}

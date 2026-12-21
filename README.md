@@ -44,6 +44,7 @@ npm run preview    # writes _preview/, a copy with relative links for private pr
 | --- | --- |
 | `launched` | `false` keeps search engines out with a noindex tag on every page. Set `true` at launch. |
 | `showProducts` | `false` describes products in general terms. `true` lists the products in `src/_data/products.json`, each in its own name with "a wi11iamson product". |
+| `releaseLogLive` | `false` leaves the release log page (`src/releases.njk`) unbuilt. `true` publishes it at /releases/. Jordan's yes. |
 | `contactEmail`, `contactEmailConfirmed` | The address on the contact page. `npm run check`, and so the deploy, fails until it is confirmed. |
 
 ## Brand rules the site follows

@@ -2,6 +2,7 @@
 
 Two-way door choices, newest first. One line each: date, who (agent id or person), the choice, why.
 
+- 2026-12-21, claude (builder, for jordan): Releases, at Jordan's ask ("documenting github release versions with release notes. This applies to the website and any of the product offerings... an interactive release log... nothing behind the scenes."). Semver in package.json, staying 0.x until the site launches; customer-facing RELEASE-NOTES.md with first notes for 0.1.0; `npm run check` fails a version bump without notes; a pull request CI workflow; a release log page at /releases/ that isn't built until `releaseLogLive` is true (his yes). Tags `v<version>` and GitHub releases wait for his go.
 - 2026-12-21, claude (builder, for jordan): Home page rebuilt as prototype A, find your start, at Jordan's pick; Trust folded into About.
 - 2026-12-21, claude (builder, for jordan): Replaced the resume site with the wi11iamson website, at Jordan's word ("Just replace the existing wi11iamson-site repo"). The resume is kept on the `resume-site` branch. The custom domain is left out until Jordan picks one.
 - 2026-12-21, jordan: Pages source set to GitHub Actions; the site's address will be wi11iamson.ai.
