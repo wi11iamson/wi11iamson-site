@@ -6,8 +6,12 @@ permalink: /workshops/
 headTitle: Learn AI by trying it on your own work.
 headLead: Short, hands-on sessions for teams who are new to AI. No experience needed, and no pressure to change everything at once.
 closingTitle: Bring your team.
-closingText: Tell us who'd be in the room and what they work on. We'll shape a session around it.
+closingText: Tell us who'd be in the room and the first task they'd like to try. We'll shape a session around it.
 closingButton: Ask about a workshop
+headScope:
+  - "Intro workshop: 3 hours, up to 15 people"
+  - "Full build day: 6 hours"
+  - "Price agreed up front"
 ---
 {% set headLabel %}<span class="w11-endorse w11-endorse--service">workshops w/ {% wm %}</span>{% endset %}
 {% include "partials/page-head.njk" %}
@@ -18,18 +22,18 @@ closingButton: Ask about a workshop
   <ul class="w11-index w11-index--two">
    <li><h3>Crews and field teams</h3><p>Job notes, schedules and the questions that come up on site.</p></li>
    <li><h3>Office teams</h3><p>Quotes, invoices, inboxes and the spreadsheets that hold it all together.</p></li>
-   <li><h3>Owners and leaders</h3><p>A clear view of what AI can do and what it costs, without the jargon.</p></li>
+   <li><h3>Owners and leaders</h3><p>A clear view of what AI can do for the business and what it takes to run.</p></li>
   </ul>
  </div>
 </section>
 
 <section class="w11-space w11-rule" aria-labelledby="leave-title">
  <div class="w11-wrap-wide">
-  <div class="w11-head-row w11-reveal"><p class="w11-label">What you leave with</p><h2 id="leave-title" class="w11-h2xl">More from your tools, a feel for the numbers, a place to start.</h2></div>
+  <div class="w11-head-row w11-reveal"><p class="w11-label">What you leave with</p><h2 id="leave-title" class="w11-h2xl">Real practice, a way to check it, one habit to keep.</h2></div>
   <ol class="w11-pillars w11-reveal">
-   <li>{% glyph "gear" %}<h3>Get the most out of your tools</h3><p>The AI already inside the apps your team uses, and how to put it to work.</p></li>
-   <li>{% glyph "bars" %}<h3>Understand the economics</h3><p>A plain sense of what AI costs to run and what it can save on a real task.</p></li>
-   <li>{% glyph "pin" %}<h3>Find the best places to start</h3><p>One task from your own week that's worth trying first.</p></li>
+   <li>{% glyph "learn" %}<h3>Hands-on practice, in plain words</h3><p>Time on your own tasks, with each step explained without jargon.</p></li>
+   <li>{% glyph "look" %}<h3>How to spot mistakes and check its work</h3><p>What to look at before you rely on an answer, and the signs that it got something wrong.</p></li>
+   <li>{% glyph "sun" %}<h3>One habit for the next morning</h3><p>A small way to use it that fits a task you already do every day.</p></li>
   </ol>
  </div>
 </section>
@@ -40,8 +44,8 @@ closingButton: Ask about a workshop
   <ol class="w11-index w11-reveal">
    <li><span class="w11-index-num">{% glyph "1" %}</span><h3>Start with what you already do</h3><p>Everyone brings one real task from their week.</p></li>
    <li><span class="w11-index-num">{% glyph "2" %}</span><h3>Try it together</h3><p>Hands on keyboards, on that task, with help close by.</p></li>
-   <li><span class="w11-index-num">{% glyph "3" %}</span><h3>Look at what it got wrong</h3><p>And learn how to tell, so you can trust what it gets right.</p></li>
-   <li><span class="w11-index-num">{% glyph "4" %}</span><h3>Leave with one thing to keep</h3><p>A small habit or tool you can use the next morning.</p></li>
+   <li><span class="w11-index-num">{% glyph "3" %}</span><h3>Compare it with your own work</h3><p>Put what it made next to what you would have done, and talk through the differences.</p></li>
+   <li><span class="w11-index-num">{% glyph "4" %}</span><h3>Pick the next task</h3><p>Each person leaves with one task to try again that week.</p></li>
   </ol>
  </div>
 </section>
@@ -62,5 +66,8 @@ closingButton: Ask about a workshop
   <p class="w11-lead-xl">Every workshop is planned with you ahead of time, so the examples are yours and the pace fits the people in the room.</p>
  </div>
 </section>
+
+{% set crossText = "Want help setting it up in your business?" %}{% set crossHref = "/advisory/" %}{% set crossLink = "See advisory" %}
+{% include "partials/crosslink.njk" %}
 
 {% include "partials/closing.njk" %}

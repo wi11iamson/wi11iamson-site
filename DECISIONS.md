@@ -32,3 +32,31 @@ Two-way door, from an independent layout review rendered in WebKit at 320 to 192
 3. **Two-column lists without glyphs stack the title above its words** across the reading column (Contact, Workshops).
 4. **Headings balance** (`text-wrap: balance` on h3 too); closing titles keep their last two words together (`keepLast` filter, a no-break space; no wording changed).
 5. **Every blue band's art sits on columns 9 to 12**; the About name band reads from the top at a lead's measure; the 404 buttons sit under the lead.
+
+## Caring urgency (Dec 21, 2026)
+
+Two-way door, from Jordan's ask that the copy not read as too hands-off. Rule in the brand guide's tone rules (caring urgency): a reason to begin soon stated as gain, a first step small enough for this week, trying and adjusting as normal; never fear, loss, scarcity or pressure.
+
+1. **Home**: the "Why start now" section gives the reason as gain (the tools get more useful every month; each try teaches more than reading); the first-task section is "Try one task this week."; the closing keeps "Just start." with a step and a button ("Send us one task").
+2. **Advisory, Workshops, About, Contact**: one near-term first step each, and closings that name the step. "At a pace that suits your team", "when you're ready" and "Your pace is yours" replaced. Hero headline and line under it unchanged.
+
+## Teammate feedback (Dec 21, 2026)
+
+Two-way door, from a teammate's review of the live site, weighed against the brand rules. Lengths in the scoping strips are Jordan's.
+
+1. **Advisory and Workshops make different promises.** Advisory: real workflow, cost and upkeep in writing, a keep-or-stop scorecard. Workshops: plain-words practice, checking its work, one habit. A one-line cross-link above each closing.
+2. **Scoping strips give lengths, never prices** (`headScope` in page-head.njk). There's one short line on each home card too.
+3. **The finder hands off to Contact through the address only** (`/contact/?task=&tool=`, assets/contact.js). Values are shown with textContent and URL-encoded into the mailto. No storage, cookies or network calls. The plain mailto works without JavaScript.
+4. **Reveal: 220ms, a small rise.** A sweep on scroll shows anything on or above the screen. Reduced motion shows everything at once. The no-script fallback is back at 2.5s (see Review fixes).
+5. **About: one "In practice:" line under each principle and commitment**, with no numbers. "Show, then tell" links to /advisory/#example.
+6. **A "Say it like williamson" hover tip on the header logo.** The hero stays bare.
+7. **A "Copy address" button on Contact.** There is still no form.
+8. **Skipped for Jordan:** founder name or location, a web form, named product teasers, a reply-time promise, and numeric example results.
+
+## Review fixes (Dec 21, 2026)
+
+1. **Finder and Contact controls show by their own class** (`.is-ready`, set by finder.js and contact.js), never by the head timer, so a slow phone that loses `.w11-js` still gets them. The reveal fallback is 2.5s again.
+2. **The reveal's rise only runs on screen with motion allowed** (`@media screen and (prefers-reduced-motion:no-preference)`), so the kit's `transform:none` holds for reduced motion and print.
+3. **Each promise said once.** "Small, safe first try" is on the home closing only; "this week" on the home first-task heading and the Contact heading; "this month" on the Advisory pilot heading. "Today if you can" is gone.
+4. **About claims only what's promised.** "Early on, you see drafts" (not before planning), and the data commitment's example restates the written note rather than a new guarantee.
+5. **The mailto body uses CRLF** (`%0D%0A`) line breaks.

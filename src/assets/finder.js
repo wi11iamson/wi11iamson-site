@@ -42,7 +42,15 @@
   var HINT = "Pick a role or a tool you use, and the dots show where teams like yours often begin.";
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
-  function render(heading, tasks) {
+  // the hand-off to Contact: the first task shown, and the tool if one was typed, in the address only
+  function contactLink(task, tool) {
+    var q = "?task=" + encodeURIComponent(task) + (tool ? "&tool=" + encodeURIComponent(tool) : "");
+    var p = el("p", "w11-finder-next"), a = el("a", "", "Try a task like this first");
+    a.href = "/contact/" + q;
+    p.appendChild(a);
+    return p;
+  }
+  function render(heading, tasks, tool) {
     out.textContent = "";
     out.appendChild(el("h2", "w11-label", "Typical first tasks"));
     if (!tasks) { out.appendChild(el("p", "w11-finder-hint", HINT)); return; }
@@ -51,6 +59,7 @@
     tasks.forEach(function (t) { ol.appendChild(el("li", "", t)); });
     out.appendChild(ol);
     out.appendChild(el("p", "w11-finder-note", "Examples only. Yours depend on your work."));
+    out.appendChild(contactLink(tasks[0], tool));
   }
   function press(key) { roles.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-key") === key)); }); }
   function rest() { press(null); window.w11DotMorph(svg, FRAME.w); render(); }
@@ -68,10 +77,10 @@
   function showTool(final) {
     var text = input.value.trim(), m = match(text);
     if (m === null) { if (final) rest(); return; }
-    if (m) { press(null); window.w11DotMorph(svg, FRAME[m[1]]); render("With " + m[0], PICKS[m[1]].tasks); return; }
+    if (m) { press(null); window.w11DotMorph(svg, FRAME[m[1]]); render("With " + m[0], PICKS[m[1]].tasks, m[0]); return; }
     if (!final) return;
     press(null); window.w11DotMorph(svg, FRAME.w);
-    render("No notes on \u201c" + text.slice(0, 40) + "\u201d here yet. Common first tasks with any tool:", PICKS.general.tasks);
+    render("No notes on \u201c" + text.slice(0, 40) + "\u201d here yet. Common first tasks with any tool:", PICKS.general.tasks, text.slice(0, 40));
   }
 
   roles.forEach(function (b) {
@@ -84,5 +93,8 @@
   input.addEventListener("input", function () { if (input.value.trim()) showTool(false); else rest(); });
   input.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); showTool(true); } });
   go.addEventListener("click", function () { showTool(true); });
+  // the controls show by their own class, so they never depend on the head script's timer
+  var controls = document.querySelector(".w11-finder-controls");
+  if (controls) controls.classList.add("is-ready");
 
 })();

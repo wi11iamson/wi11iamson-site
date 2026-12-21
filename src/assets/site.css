@@ -121,8 +121,9 @@ html{scroll-padding-top:var(--space-6)}
 .w11-finder-go{color:var(--color-wi11-blue-700);font-weight:var(--font-weight-medium)}
 .w11 .w11-finder-tool .w11-hint{margin:0}
 
-/* without JavaScript the field rests on the W and the controls stay hidden */
-html:not(.w11-js) .w11-finder-controls{display:none}
+/* without JavaScript the field rests on the W and the controls stay hidden; finder.js marks them
+   .is-ready once it is wired up, so a slow phone that loses .w11-js to the head timer still shows them */
+html:not(.w11-js) .w11-finder-controls:not(.is-ready){display:none}
 
 @media(max-width:1000px){
   .w11-hero-finder .w11-hero-text,.w11-finder{grid-column:1 / -1}
@@ -166,6 +167,52 @@ html:not(.w11-js) .w11-finder-controls{display:none}
 /* how a first task goes: one more light per step, lit once as the step comes into view */
 .w11-steps-lit .w11-lights i.new{transition:background-color var(--dot-morph-on) var(--motion-ease) 200ms}
 .w11-js .w11-steps-lit li:not(.is-lit) .w11-lights i.new{background:var(--dot-off)}
+
+/* ---------- reveal (kit: .w11-reveal): short and small, so a fast scroll never catches a block faded ---------- */
+@media screen and (prefers-reduced-motion:no-preference){
+  .w11-js .w11-reveal{transform:translateY(8px);transition-duration:220ms}
+}
+
+/* ---------- scoping strip under an inner page's hero (page-head.njk, headScope): lengths, never prices ---------- */
+.w11-scope{grid-column:1 / -1;list-style:none;margin:clamp(var(--space-10),5vw,var(--space-14)) 0 0;padding:0;
+  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--w11-gap);
+  border-top:1px solid var(--semantic-border-default);border-bottom:1px solid var(--semantic-border-default);
+  font-size:14px;line-height:1.45;color:var(--semantic-text-muted)}
+.w11-scope > li{grid-column:span 4;padding:var(--space-4) 0;position:relative}
+.w11-scope > li + li::before{content:"";position:absolute;top:var(--space-3);bottom:var(--space-3);left:calc(var(--w11-gap) * -0.5);border-left:1px solid var(--semantic-border-default)}
+@media(max-width:560px){
+  .w11-scope{font-size:13px}
+  .w11-scope > li{grid-column:1 / -1;padding:var(--space-3) 0}
+  .w11-scope > li + li{border-top:1px solid var(--semantic-border-default)}
+  .w11-scope > li + li::before{display:none}
+}
+
+/* home, two ways to start: one short line on length, in the pair's spare row (kit: rows 1 to 6) */
+.w11 .w11-pair .w11-pair-scope{font-size:14px;margin:calc(var(--space-2) * -1) 0 var(--space-6)}
+@supports (grid-template-rows:subgrid){.w11-pair > * > p.w11-pair-scope{grid-row:5}}
+
+/* one line pointing to the other way to start, just above the closing */
+.w11-crosslink{border-top:1px solid var(--semantic-border-default);padding:var(--space-6) 0}
+.w11-crosslink p{grid-column:1 / -1;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--space-4);color:var(--semantic-text-muted)}
+
+/* about: one plain example under each principle and commitment */
+.w11 .w11-index .w11-practice{margin-top:var(--space-3);font-size:var(--font-size-small);line-height:1.5;color:var(--semantic-text-default);text-wrap:pretty}
+.w11-practice-label{font-weight:var(--font-weight-medium);color:var(--color-wi11-blue-700)}
+
+/* home finder: a light link handing the pick to Contact */
+.w11 .w11-finder-next{margin:var(--space-3) 0 0;font-size:var(--font-size-small)}
+.w11-finder-next a{display:inline-flex;align-items:center;min-height:44px}
+
+/* contact: the task brought over from the finder, and a copy button for the address */
+.w11-contact-task{margin:0 0 var(--space-4);padding:var(--space-3) 0;border-top:1px solid var(--color-wi11-blue-200);border-bottom:1px solid var(--color-wi11-blue-200)}
+.w11 .w11-contact-task-line{margin:0;font-size:var(--font-size-small);line-height:1.5;overflow-wrap:anywhere}
+.w11 .w11-contact-task-line + .w11-contact-task-line{margin-top:var(--space-1)}
+.w11 .w11-copy-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-4);margin:var(--space-2) 0 var(--space-4)}
+.w11-copy{font:inherit;font-size:14px;min-height:44px;padding:0 var(--space-4);border:1px solid var(--color-wi11-blue-500);border-radius:var(--radius-md);
+  background:var(--semantic-surface-panel);color:var(--color-wi11-blue-700);cursor:pointer}
+.w11-copy:hover{background:var(--semantic-action-secondary-hover)}
+.w11-copy-status{font-size:var(--font-size-small);color:var(--semantic-text-muted)}
+.w11 [hidden]{display:none !important}
 
 /* ---------- closing band (partials/closing.njk with closingBand): blue field, paper button ---------- */
 .w11 .w11-statement .w11-closing-band-btn{background:var(--color-neutral-paper);color:var(--color-wi11-blue-700);margin-top:var(--space-8)}

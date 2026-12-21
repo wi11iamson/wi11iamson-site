@@ -4,8 +4,9 @@ title: Contact
 description: Tell wi11iamson about one task that takes more time than it should.
 permalink: /contact/
 headLabel: Contact
-headTitle: Tell us about one task.
-headLead: The piece of work that takes more time than it should. You'll get a reply with a few questions and a small, safe way to try it.
+headTitle: Tell us one task you'd like to try this week.
+contactScript: true
+headLead: The piece of work that takes more time than it should. You'll get a reply with a few questions and one way to try it on your own work.
 ---
 {% include "partials/page-head.njk" %}
 
@@ -14,7 +15,12 @@ headLead: The piece of work that takes more time than it should. You'll get a re
   <div>
    <p class="w11-label">Email</p>
    <h2 id="email-title" class="w11-visually-hidden">Send an email</h2>
-   <p><a class="w11-address" href="mailto:{{ site.contactEmail }}?subject=One%20task">{{ site.contactEmail }}</a></p>
+   <div class="w11-contact-task" id="contact-task" hidden>
+    <p class="w11-contact-task-line">Your task: <span id="contact-task-text"></span></p>
+    <p class="w11-contact-task-line" id="contact-tool-line" hidden>Tool: <span id="contact-tool-text"></span></p>
+   </div>
+   <p><a class="w11-address" id="contact-mail" href="mailto:{{ site.contactEmail }}?subject=One%20task">{{ site.contactEmail }}</a></p>
+   <p class="w11-copy-row" id="contact-copy-row" hidden><button type="button" class="w11-copy" id="contact-copy" data-address="{{ site.contactEmail }}">Copy address</button> <span class="w11-copy-status" id="contact-copy-status" role="status"></span></p>
    <p class="w11-muted w11-small">Used only to reply to you.</p>
   </div>
   <div>

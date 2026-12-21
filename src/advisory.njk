@@ -6,31 +6,36 @@ permalink: /advisory/
 headTitle: Set up an agent, one piece at a time.
 headLead: A done-with-you pilot on one part of your work, with your own data and the people who do that work every day.
 closingTitle: Have one task in mind?
-closingText: Tell us what it is and who does it today. We'll come back with a few questions and a small first step.
+closingText: Tell us what it is and who does it today. We'll come back with a few questions and a clear first step to take.
+closingButton: Send us the task
+headScope:
+  - "Start-here assessment: 2 weeks"
+  - "Pilot: 8 weeks, one workflow"
+  - "Price agreed up front, after one short call"
 ---
 {% set headLabel %}<span class="w11-endorse w11-endorse--service">advisory by {% wm %}</span>{% endset %}
 {% include "partials/page-head.njk" %}
 
 <section class="w11-space w11-rule" aria-labelledby="covers-title">
  <div class="w11-wrap-wide">
-  <div class="w11-head-row w11-reveal"><p class="w11-label">What a pilot covers</p><h2 id="covers-title" class="w11-h2xl">The tools, the numbers and the first step.</h2></div>
+  <div class="w11-head-row w11-reveal"><p class="w11-label">What a pilot covers</p><h2 id="covers-title" class="w11-h2xl">Your work, the real costs, a clear decision.</h2></div>
   <ol class="w11-pillars w11-reveal">
-   <li>{% glyph "gear" %}<h3>Get the most out of your tools</h3><p>We look at what you already pay for and what it can already do for this work.</p></li>
-   <li>{% glyph "bars" %}<h3>Understand the economics</h3><p>Time saved, running costs and the upkeep, written down for you before you commit.</p></li>
-   <li>{% glyph "pin" %}<h3>Find the best places to start</h3><p>We pick the first task together: the one that helps soonest with the least risk.</p></li>
+   <li>{% glyph "gear" %}<h3>Built on your real workflow</h3><p>Set up in the systems your team already uses, around the steps they already follow.</p></li>
+   <li>{% glyph "bars" %}<h3>The cost and upkeep math, in writing</h3><p>Running costs, time saved and who looks after it, written down for you before you commit.</p></li>
+   <li>{% glyph "check" %}<h3>A clear keep-or-stop scorecard</h3><p>What it has to do well, agreed at the start, so the decision at the end is plain.</p></li>
   </ol>
  </div>
 </section>
 
 <section class="w11-space w11-rule" aria-labelledby="pilot-title">
  <div class="w11-wrap-wide">
-  <div class="w11-head-row w11-reveal"><p class="w11-label">How a pilot runs</p><h2 id="pilot-title" class="w11-h2xl">Five steps, at a pace that suits your team.</h2></div>
+  <div class="w11-head-row w11-reveal"><p class="w11-label">How a pilot runs</p><h2 id="pilot-title" class="w11-h2xl">Five steps, starting with one task this month.</h2></div>
   <ol class="w11-index w11-index--lights w11-reveal">
    <li><span class="w11-index-num"><span class="w11-lights" role="img" aria-label="Step 1 of 5"><i class="on" style="--n:0"></i><i></i><i></i><i></i><i></i></span></span><h3>Name the goal</h3><p>In one sentence: what should get easier, and how you'll know.</p></li>
    <li><span class="w11-index-num"><span class="w11-lights" role="img" aria-label="Step 2 of 5"><i class="on" style="--n:0"></i><i class="on" style="--n:1"></i><i></i><i></i><i></i></span></span><h3>Walk through the work</h3><p>With the people who do it today, so the tool fits how they already work.</p></li>
    <li><span class="w11-index-num"><span class="w11-lights" role="img" aria-label="Step 3 of 5"><i class="on" style="--n:0"></i><i class="on" style="--n:1"></i><i class="on" style="--n:2"></i><i></i><i></i></span></span><h3>Set it up on a small slice</h3><p>Your own data, a narrow scope, nothing that reaches customers on its own.</p></li>
    <li><span class="w11-index-num"><span class="w11-lights" role="img" aria-label="Step 4 of 5"><i class="on" style="--n:0"></i><i class="on" style="--n:1"></i><i class="on" style="--n:2"></i><i class="on" style="--n:3"></i><i></i></span></span><h3>Try it for a few weeks</h3><p>You see every draft, every suggestion and everything it set aside.</p></li>
-   <li><span class="w11-index-num"><span class="w11-lights" role="img" aria-label="Step 5 of 5"><i class="on" style="--n:0"></i><i class="on" style="--n:1"></i><i class="on" style="--n:2"></i><i class="on" style="--n:3"></i><i class="on" style="--n:4"></i></span></span><h3>Decide together</h3><p>Keep it, change it or stop. Your call, with the results in front of you.</p></li>
+   <li><span class="w11-index-num"><span class="w11-lights" role="img" aria-label="Step 5 of 5"><i class="on" style="--n:0"></i><i class="on" style="--n:1"></i><i class="on" style="--n:2"></i><i class="on" style="--n:3"></i><i class="on" style="--n:4"></i></span></span><h3>Decide together</h3><p>Keep it, adjust it or stop, then pick the next task. Your call, with the results in front of you.</p></li>
   </ol>
  </div>
 </section>
@@ -45,7 +50,7 @@ closingText: Tell us what it is and who does it today. We'll come back with a fe
  </div>
 </section>
 
-<section class="w11-space" aria-labelledby="example-title">
+<section class="w11-space" id="example" aria-labelledby="example-title">
  <div class="w11-wrap-wide w11-split-xl w11-reveal">
   <div>
    <p class="w11-label">What it looks like</p>
@@ -73,5 +78,8 @@ closingText: Tell us what it is and who does it today. We'll come back with a fe
   </ul>
  </div>
 </section>
+
+{% set crossText = "Want your team to try it first?" %}{% set crossHref = "/workshops/" %}{% set crossLink = "See workshops" %}
+{% include "partials/crosslink.njk" %}
 
 {% include "partials/closing.njk" %}

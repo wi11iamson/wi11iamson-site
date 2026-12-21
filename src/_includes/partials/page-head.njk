@@ -7,5 +7,10 @@
    {% if headActions %}<div class="w11-actions">{{ headActions | safe }}</div>{% endif %}
   </div>
   <div class="w11-page-field">{% dotField 7 %}</div>
+  {% if headScope %}<ul class="w11-scope" aria-label="At a glance">
+   {%- for item in headScope %}
+   <li>{{ item }}</li>
+   {%- endfor %}
+  </ul>{% endif %}
  </div>
 </section>
