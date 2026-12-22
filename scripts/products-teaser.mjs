@@ -42,7 +42,8 @@ export function checkMenuLabelDot(css, home) {
     const sheets = [...home.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1]);
     const kit = sheets.findIndex((h) => /kit\/wi11iamson\.css$/.test(h)), site = sheets.findIndex((h) => /\/site\.css$/.test(h));
     if (site < 0 || kit > site) fails.push("site.css must load after the kit's stylesheet, or the kit's label dot wins");
-    if (!/<div class="[^"]*\bw11-menu-panel\b[^"]*"[^>]*>[\s\S]*?<p class="w11-label">/.test(home)) fails.push("the Products menu's label isn't the plain w11-label the no-dot rule targets");
+    const panel = home.match(/<div class="[^"]*\bw11-menu-panel\b[^"]*"[^>]*>([\s\S]*?)<\/div>\s*<\/details>/);
+    if (!panel || !/<p class="w11-label">/.test(panel[1])) fails.push("the Products menu's label isn't the plain w11-label the no-dot rule targets");
   }
   return fails;
 }

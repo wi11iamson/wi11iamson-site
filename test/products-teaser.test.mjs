@@ -77,6 +77,11 @@ test("fails when site.css loads before the kit", () => {
   const f = checkMenuLabelDot(NO_LABEL_DOT, swapped);
   assert.ok(f.some((x) => /load after/.test(x)), f.join("\n"));
 });
+test("fails when the menu label changes even if a later label on the page is plain", () => {
+  const page = home.replace('<p class="w11-label">Coming', '<p class="w11-label w11-label--x">Coming') + '<p class="w11-label">Elsewhere</p>';
+  const f = checkMenuLabelDot(NO_LABEL_DOT, page);
+  assert.ok(f.some((x) => /plain w11-label/.test(x)), f.join("\n"));
+});
 test("the source site.css holds the rule", () => {
   const css = readFileSync(new URL("../src/assets/site.css", import.meta.url), "utf8");
   assert.deepEqual(checkMenuLabelDot(css), []);
