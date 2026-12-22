@@ -16,12 +16,12 @@ wi11iamson (say it like "williamson") is an AI company based in the Minneapolis 
 To start a conversation, email {{ site.contactEmail }} with one task that takes more time than it should: what it is, who does it today and where the information lives.
 
 ## Pages
-{% for url in main %}{% for p in collections.all %}{% if p.url == url %}
-- [{{ p.data.title | safe }}]({{ site.url }}{{ p.url }}): {{ p.data.description | safe }}
-{%- endif %}{% endfor %}{% endfor %}
 {%- for p in collections.all %}{% if p.url == "/" %}
 - [Home]({{ site.url }}/): {{ (p.data.description or site.description) | safe }}
 {%- endif %}{% endfor %}
+{%- for url in main %}{% for p in collections.all %}{% if p.url == url %}
+- [{{ p.data.title | safe }}]({{ site.url }}{{ p.url }}): {{ p.data.description | safe }}
+{%- endif %}{% endfor %}{% endfor %}
 
 ## Optional
 {% for url in legal %}{% for p in collections.all %}{% if p.url == url %}

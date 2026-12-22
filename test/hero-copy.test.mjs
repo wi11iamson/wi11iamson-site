@@ -4,9 +4,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { HERO, checkHero } from "../scripts/hero-copy.mjs";
 
-const page = (h1, lead, desc = `Practical AI for real work. ${HERO.subheadline}`) =>
-  `<html lang="en"><head><meta name="description" content="${desc}"></head><body><h1 id="hero-title" class="w11-display">${h1}</h1>\n   <p class="w11-lead-xl">${lead}</p></body></html>`;
-const llms = `# wi11iamson\n\n- [Home](https://wi11iamson.ai/): ${HERO.subheadline}\n`;
+const full = `${HERO.headline} ${HERO.subheadline}`;
+const page = (h1, lead, desc = full) =>
+  `<html lang="en"><head><meta name="description" content="${desc}"><meta property="og:description" content="${desc}"></head><body><h1 id="hero-title" class="w11-display">${h1}</h1>\n   <p class="w11-lead-xl">${lead}</p></body></html>`;
+const llms = `# wi11iamson\n\n- [Home](https://wi11iamson.ai/): ${full}\n`;
 
 test("passes with Jordan's headline and subheadline", () => {
   assert.deepEqual(checkHero(page(HERO.headline, HERO.subheadline), llms), []);
@@ -25,6 +26,17 @@ test("fails when the subheadline is reworded", () => {
 test("fails when the meta description still uses the old line", () => {
   const f = checkHero(page(HERO.headline, HERO.subheadline, "Practical help for any business to get the most out of its AI tools."), llms);
   assert.ok(f.some((x) => /description/.test(x)), f.join("\n"));
+});
+test("accepts the dash as a hex entity and a no-break space", () => {
+  assert.deepEqual(checkHero(page(HERO.headline.replace(" ", "&nbsp;"), HERO.subheadline.replace("—", "&#x2014;")), llms), []);
+});
+test("fails when llms.txt's Home line is stale even if the words appear elsewhere", () => {
+  const f = checkHero(page(HERO.headline, HERO.subheadline), `# wi11iamson\n\n> ${full}\n\n- [Home](https://wi11iamson.ai/): AI tools for the work you already do.\n`);
+  assert.ok(f.some((x) => /Home line is/.test(x)), f.join("\n"));
+});
+test("fails when llms.txt lists Home twice", () => {
+  const f = checkHero(page(HERO.headline, HERO.subheadline), llms + `- [Home](https://wi11iamson.ai/): ${full}\n`);
+  assert.ok(f.some((x) => /2 Home lines/.test(x)), f.join("\n"));
 });
 test("fails when llms.txt's Home line is stale", () => {
   const f = checkHero(page(HERO.headline, HERO.subheadline), "# wi11iamson\n\n- [Home](https://wi11iamson.ai/): AI tools for the work you already do.\n");
