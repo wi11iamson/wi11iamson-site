@@ -3,13 +3,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { waitlistHref, LABEL, NUDGE } from "../lib/waitlist.js";
+import { waitlistHref, LABEL } from "../lib/waitlist.js";
+import { TEASER } from "../scripts/products-teaser.mjs";
 import { checkWaitlist, parseMailto, PUSHY } from "../scripts/waitlist.mjs";
 
 const EMAIL = "hello@wi11iamson.ai", PRODUCT = "wi11iamson products";
 const href = waitlistHref(EMAIL, PRODUCT).replace(/&/g, "&amp;");
 const button = (h = href, label = LABEL, cls = "w11-btn w11-btn--primary w11-waitlist") => `<a class="${cls}" href="${h}">${label}</a>`;
-const menu = (inner) => `<header><nav><details class="w11-menu">\n <summary>Products</summary>\n <div class="w11-menu-panel">\n  <p class="w11-label">Coming to beta soon</p>\n  <p class="w11-menu-teaser">Practical tools for everyday work are on the way.</p>\n  <p class="w11-menu-nudge">${NUDGE}</p>\n  ${inner}\n </div>\n</details></nav></header><main><h1>Hi</h1></main>`;
+const menu = (inner) => `<header><nav><details class="w11-menu">\n <summary>Products</summary>\n <div class="w11-menu-panel">\n  <p class="w11-label">Coming to beta soon</p>\n  <p class="w11-menu-teaser">${TEASER}</p>\n  ${inner}\n </div>\n</details></nav></header><main><h1>Hi</h1></main>`;
 const llms = `# wi11iamson\n\nTo join the waitlist for wi11iamson's products and be first to try them, email ${EMAIL} with the subject "Waitlist: ${PRODUCT}".\n`;
 const opts = { email: EMAIL, product: PRODUCT, llms };
 const has = (f, re) => assert.ok(f.some((x) => re.test(x)), f.join("\n") || "no failures");
@@ -55,7 +56,7 @@ test("fails on countdowns and fake scarcity, passes on caring urgency", () => {
   for (const pushy of ["Only 10 spots left!", "Hurry, beta closes soon", "Limited spots for the first teams", "Countdown: 3 days", "Don't miss out", "Last chance to join"]) {
     has(checkWaitlist([["index.html", menu(`<p>${pushy}</p>` + button())]], opts), /pushes/);
   }
-  for (const fine of [NUDGE, "Practical tools for everyday work are on the way.", "Be the first team to try it."]) assert.equal(PUSHY.test(fine), false, fine);
+  for (const fine of [TEASER, "Be first to try them with your team.", "Be the first team to try it."]) assert.equal(PUSHY.test(fine), false, fine);
 });
 test("fails on the retired words in the menu", () => {
   has(checkWaitlist([["index.html", menu(`<p>A calm start.</p>` + button())]], opts), /uses "calm"/); // brand-check: allow
@@ -104,4 +105,9 @@ test("the 'Opens an email to ...' line under the button stays gone (Jordan, Dec 
 test("llms.txt's waitlist check reads the joining line, not the first mention", () => {
   const two = `# wi11iamson\n\nAbout the waitlist: soon.\n` + llms.split("\n").slice(2).join("\n");
   assert.deepEqual(checkWaitlist([["index.html", menu(button())]], { ...opts, llms: two }), []);
+});
+test("the invitation is part of the teaser line, not a second line under it (Jordan, Dec 22)", () => {
+  has(checkWaitlist([["index.html", menu(`<p class="w11-menu-nudge">Be first to try them with your team.</p>` + button())]], opts), /one line/);
+  const header = readFileSync(new URL("../src/_includes/partials/header.njk", import.meta.url), "utf8");
+  assert.ok(!/w11-menu-nudge/.test(header), "a separate nudge line is back in the header");
 });

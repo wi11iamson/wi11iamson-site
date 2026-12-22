@@ -55,6 +55,9 @@ export function checkWaitlist(pages, { email, product, llms } = {}) {
       }
     }
     // Jordan, Dec 22: "get rid of the "opens email..." text on the bottom". The button stands alone.
+    // Jordan, Dec 22: "Update the page to say: Practical tools for everyday work are on the way. Be first to try
+    // them with your team." One line (scripts/products-teaser.mjs pins it), no second line under it.
+    if (/\bw11-menu-nudge\b/.test(body)) fails.push(`${name}: a second line sits under the teaser; Jordan's wording is one line, the menu's teaser`);
     if (/\bw11-menu-alt\b|opens an email/i.test(body)) fails.push(`${name}: the "Opens an email to ..." line is back under the waitlist button; Jordan asked for it gone`);
     if (/href="\/contact\/"/.test(body)) fails.push(`${name}: the Products menu still sends people to the contact page; the waitlist button replaces it`);
     const words = text(body);
