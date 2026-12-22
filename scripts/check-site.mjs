@@ -1,8 +1,10 @@
 // Checks the built site: every internal link, image and stylesheet resolves, every #anchor exists,
-// and each page has a language, a title, a description and exactly one h1.
+// and each page has a language, a title, a description and exactly one h1; the home hero is
+// Jordan's pinned wording (scripts/hero-copy.mjs).
 // Usage: node scripts/check-site.mjs _site   (exit 1 on any failure)
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, dirname, resolve, relative } from "node:path";
+import { checkHero } from "./hero-copy.mjs";
 
 const root = resolve(process.argv[2] || "_site");
 const prefix = (process.env.PATH_PREFIX || "/").replace(/\/?$/, "/");
@@ -43,6 +45,10 @@ for (const page of pages) {
   }
   for (const m of html.matchAll(/<img\b[^>]*>/g)) if (!/\salt="/.test(m[0])) fails.push(`${name}: image without alt`);
 }
+
+const homeFile = join(root, "index.html"), llmsFile = join(root, "llms.txt");
+if (existsSync(homeFile)) fails.push(...checkHero(readFileSync(homeFile, "utf8"), existsSync(llmsFile) ? readFileSync(llmsFile, "utf8") : undefined));
+else fails.push("no home page (index.html)");
 
 const site = JSON.parse(readFileSync(new URL("../src/_data/site.json", import.meta.url)));
 if (!site.contactEmailConfirmed) fails.push(`contact email ${site.contactEmail} isn't confirmed yet (src/_data/site.json): confirm it before deploying`);
