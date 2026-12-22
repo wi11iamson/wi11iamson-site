@@ -30,3 +30,19 @@ export function checkProductsTeaser(pages, llms) {
   }
   return fails;
 }
+
+// Jordan, Dec 22: "lets remove the dot" beside the menu's "Coming to beta soon" label. The kit puts a dot
+// before every label, so site.css turns it off inside the menu. css: the built site.css; home: a built page.
+export const NO_LABEL_DOT = ".w11 .w11-menu-panel .w11-label::before{content:none}";
+export function checkMenuLabelDot(css, home) {
+  const fails = [];
+  const rules = (css || "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").replace(/\s*([{}:;])\s*/g, "$1").replace(/;}/g, "}");
+  if (!rules.includes(NO_LABEL_DOT)) fails.push(`site.css doesn't turn off the dot beside the Products menu label (expected ${NO_LABEL_DOT})`);
+  if (home !== undefined) {
+    const sheets = [...home.matchAll(/<link rel="stylesheet" href="([^"]+)">/g)].map((m) => m[1]);
+    const kit = sheets.findIndex((h) => /kit\/wi11iamson\.css$/.test(h)), site = sheets.findIndex((h) => /\/site\.css$/.test(h));
+    if (site < 0 || kit > site) fails.push("site.css must load after the kit's stylesheet, or the kit's label dot wins");
+    if (!/<div class="[^"]*\bw11-menu-panel\b[^"]*"[^>]*>[\s\S]*?<p class="w11-label">/.test(home)) fails.push("the Products menu's label isn't the plain w11-label the no-dot rule targets");
+  }
+  return fails;
+}

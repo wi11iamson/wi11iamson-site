@@ -53,3 +53,31 @@ test("the source header and llms.txt template hold the pinned wording", () => {
   const llmsSrc = readFileSync(new URL("../src/llms.njk", import.meta.url), "utf8");
   assert.equal(llmsSrc.split(TEASER).length - 1, 1, "line not once in src/llms.njk");
 });
+
+// The dot beside the menu's "Coming to beta soon" label stays off (Jordan, Dec 22).
+import { NO_LABEL_DOT, checkMenuLabelDot } from "../scripts/products-teaser.mjs";
+const home = `<link rel="stylesheet" href="/assets/kit/tokens.css">\n<link rel="stylesheet" href="/assets/kit/wi11iamson.css">\n<link rel="stylesheet" href="/assets/site.css">\n` + menu(TEASER);
+
+test("passes when site.css turns off the menu label's dot and loads after the kit", () => {
+  assert.deepEqual(checkMenuLabelDot(`.x{a:b}\n${NO_LABEL_DOT}\n`, home), []);
+});
+test("accepts the rule written with spaces", () => {
+  assert.deepEqual(checkMenuLabelDot(".w11 .w11-menu-panel .w11-label::before { content: none; }", home), []);
+});
+test("fails when the rule is gone", () => {
+  const f = checkMenuLabelDot(".w11 .w11-label::before{content:\"\"}", home);
+  assert.ok(f.some((x) => /turn off the dot/.test(x)), f.join("\n"));
+});
+test("fails when the rule is only in a comment", () => {
+  const f = checkMenuLabelDot(`/* ${NO_LABEL_DOT} */`, home);
+  assert.ok(f.some((x) => /turn off the dot/.test(x)), f.join("\n"));
+});
+test("fails when site.css loads before the kit", () => {
+  const swapped = home.replace('href="/assets/kit/wi11iamson.css"', "TMP").replace('href="/assets/site.css"', 'href="/assets/kit/wi11iamson.css"').replace("TMP", 'href="/assets/site.css"');
+  const f = checkMenuLabelDot(NO_LABEL_DOT, swapped);
+  assert.ok(f.some((x) => /load after/.test(x)), f.join("\n"));
+});
+test("the source site.css holds the rule", () => {
+  const css = readFileSync(new URL("../src/assets/site.css", import.meta.url), "utf8");
+  assert.deepEqual(checkMenuLabelDot(css), []);
+});
