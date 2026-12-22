@@ -321,9 +321,10 @@ html:not(.w11-js) .w11-finder-controls:not(.is-ready){display:none}
 .w11 .w11-menu-panel .w11-label::before{content:none}
 
 /* Products menu waitlist (lib/waitlist.js, scripts/waitlist.mjs): one line of caring urgency and one email
-   button, under the teaser. The glyph now spans five rows: label, teaser, steps, the line, the button. */
-.w11-menu-panel > .w11-glyph-box{grid-row:1 / span 5}
+   button, under the teaser. The glyph spans the six rows: label, teaser, steps, the line, the button, the address. */
+.w11-menu-panel > .w11-glyph-box{grid-row:1 / span 6}
 .w11 .w11-menu-panel .w11-menu-nudge{font-size:var(--font-size-small);color:var(--semantic-text-muted)}
+.w11 .w11-menu-panel .w11-menu-alt{margin:var(--space-2) 0 0;font-size:var(--font-size-small);color:var(--semantic-text-muted);overflow-wrap:anywhere}
 .w11 .w11-menu-panel a.w11-waitlist{color:var(--semantic-text-on-blue);justify-self:start}
 /* The next step's dot (Beta) slowly blinks on and off while the menu is open, like a light on a control panel
    about to come on. Motion only for people who haven't asked for less. */

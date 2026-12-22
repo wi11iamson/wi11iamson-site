@@ -5,10 +5,10 @@
 // countdowns, no "spots left", no retired words, and no dot back beside its label (scripts/products-teaser.mjs).
 import { SUBJECT_PREFIX, LABEL } from "../lib/waitlist.js";
 
-const text = (s) => s.replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&#x27;|&rsquo;/g, "'").replace(/\s+/g, " ").trim();
+const text = (s) => s.replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&#x27;|&rsquo;|\u2019/g, "'").replace(/\s+/g, " ").trim();
 const decode = (s) => s.replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"');
 // Pressure that would read as hype rather than care: countdowns, fake scarcity, fear of missing out said out loud.
-export const PUSHY = /\b(hurry|countdown|limited (?:time|spots?|seats?|places?)|spots? (?:left|remaining)|only \d+|last chance|act now|don'?t miss|before it'?s too late|ends (?:soon|tonight|today)|fomo|exclusive access)\b/i;
+export const PUSHY = /\b(hurry|countdown|limited (?:time|beta|spots?|seats?|places?|spaces?)|(?:spots?|seats?|places?|spaces?) (?:left|remaining)|only \d+ (?:spots?|seats?|places?|spaces?|left)|first \d+ (?:teams?|people|customers|users|families|companies)|last chance|act now|don'?t miss|before it'?s too late|ends (?:soon|tonight|today)|fomo|exclusive access)\b/i;
 const RETIRED = /\b(scary|calm(?:ly|ing|ness|er|est|ed|s)?)\b/i;
 
 // Parse a mailto href into {address, subject, body, keys}; null if it isn't one.
@@ -16,13 +16,14 @@ export function parseMailto(href) {
   const m = /^mailto:([^?]*)(?:\?(.*))?$/.exec(decode(href || ""));
   if (!m) return null;
   const params = {}, keys = [];
+  let plus = false;
   for (const part of (m[2] || "").split("&").filter(Boolean)) {
     const [k, v = ""] = part.split("=");
-    if (/\+/.test(v)) params.__plus = true;
+    if (/\+/.test(v)) plus = true;
     keys.push(k.toLowerCase());
     try { params[k.toLowerCase()] = decodeURIComponent(v); } catch { params[k.toLowerCase()] = null; }
   }
-  return { address: decodeURIComponent(m[1]), keys, ...params };
+  return { address: decodeURIComponent(m[1]), keys, params, plus };
 }
 
 // pages: [[name, html], ...]; email: site.contactEmail; product: the waitlist's product name; llms: built llms.txt.
@@ -46,13 +47,14 @@ export function checkWaitlist(pages, { email, product, llms } = {}) {
       if (!mt) fails.push(`${name}: the waitlist link isn't a mailto`);
       else {
         if (email && mt.address !== email) fails.push(`${name}: the waitlist goes to ${mt.address}, expected ${email}`);
-        if (mt.__plus) fails.push(`${name}: the waitlist link encodes spaces as "+"; mail apps show them as plus signs`);
+        if (mt.plus) fails.push(`${name}: the waitlist link encodes spaces as "+"; mail apps show them as plus signs`);
         const want = SUBJECT_PREFIX + (product || "");
-        if (product && mt.subject !== want) fails.push(`${name}: the waitlist subject is "${mt.subject}", expected "${want}"`);
-        if (!product && !(mt.subject || "").startsWith(SUBJECT_PREFIX)) fails.push(`${name}: the waitlist subject doesn't start with "${SUBJECT_PREFIX}"`);
+        if (product && mt.params.subject !== want) fails.push(`${name}: the waitlist subject is "${mt.params.subject}", expected "${want}"`);
+        if (!product && !(mt.params.subject || "").startsWith(SUBJECT_PREFIX)) fails.push(`${name}: the waitlist subject doesn't start with "${SUBJECT_PREFIX}"`);
         for (const k of mt.keys) if (!["subject", "body"].includes(k)) fails.push(`${name}: the waitlist link adds "${k}"; only a subject and a short body`);
       }
     }
+    if (email && !text(body).includes(email)) fails.push(`${name}: the Products menu doesn't show ${email}; people without a mail app need the address`);
     if (/href="\/contact\/"/.test(body)) fails.push(`${name}: the Products menu still sends people to the contact page; the waitlist button replaces it`);
     const words = text(body);
     const pushy = words.match(PUSHY);
@@ -62,7 +64,7 @@ export function checkWaitlist(pages, { email, product, llms } = {}) {
   }
   if (!menus) fails.push("no page has the Products menu");
   if (llms !== undefined && product) {
-    const line = llms.split("\n").find((l) => /waitlist/i.test(l));
+    const line = llms.split("\n").find((l) => l.startsWith("To join the waitlist"));
     if (!line) fails.push("llms.txt doesn't say how to join the waitlist");
     else {
       if (email && !line.includes(email)) fails.push(`llms.txt's waitlist line doesn't give ${email}`);

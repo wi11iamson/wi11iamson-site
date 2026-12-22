@@ -9,7 +9,7 @@ import { checkWaitlist, parseMailto, PUSHY } from "../scripts/waitlist.mjs";
 const EMAIL = "hello@wi11iamson.ai", PRODUCT = "wi11iamson products";
 const href = waitlistHref(EMAIL, PRODUCT).replace(/&/g, "&amp;");
 const button = (h = href, label = LABEL, cls = "w11-btn w11-btn--primary w11-waitlist") => `<a class="${cls}" href="${h}">${label}</a>`;
-const menu = (inner) => `<header><nav><details class="w11-menu">\n <summary>Products</summary>\n <div class="w11-menu-panel">\n  <p class="w11-label">Coming to beta soon</p>\n  <p class="w11-menu-teaser">Practical tools for everyday work are on the way.</p>\n  <p class="w11-menu-nudge">${NUDGE}</p>\n  ${inner}\n </div>\n</details></nav></header><main><h1>Hi</h1></main>`;
+const menu = (inner) => `<header><nav><details class="w11-menu">\n <summary>Products</summary>\n <div class="w11-menu-panel">\n  <p class="w11-label">Coming to beta soon</p>\n  <p class="w11-menu-teaser">Practical tools for everyday work are on the way.</p>\n  <p class="w11-menu-nudge">${NUDGE}</p>\n  ${inner}\n  <p class="w11-menu-alt">Opens an email to ${EMAIL}</p>\n </div>\n</details></nav></header><main><h1>Hi</h1></main>`;
 const llms = `# wi11iamson\n\nTo join the waitlist for wi11iamson's products and be first to try them, email ${EMAIL} with the subject "Waitlist: ${PRODUCT}".\n`;
 const opts = { email: EMAIL, product: PRODUCT, llms };
 const has = (f, re) => assert.ok(f.some((x) => re.test(x)), f.join("\n") || "no failures");
@@ -18,11 +18,11 @@ test("the helper builds a mailto with the subject and a short body, spaces as %2
   const h = waitlistHref(EMAIL, PRODUCT);
   assert.equal(h, "mailto:hello@wi11iamson.ai?subject=Waitlist%3A%20wi11iamson%20products&body=Please%20add%20me%20to%20the%20waitlist%20for%20wi11iamson%20products.");
   const m = parseMailto(h);
-  assert.equal(m.address, EMAIL); assert.equal(m.subject, "Waitlist: wi11iamson products");
+  assert.equal(m.address, EMAIL); assert.equal(m.params.subject, "Waitlist: wi11iamson products");
 });
 test("the helper encodes a product name with an ampersand or quote safely", () => {
   const m = parseMailto(waitlistHref(EMAIL, `Fish & "Chips"`));
-  assert.equal(m.subject, `Waitlist: Fish & "Chips"`); assert.deepEqual(m.keys, ["subject", "body"]);
+  assert.equal(m.params.subject, `Waitlist: Fish & "Chips"`); assert.deepEqual(m.keys, ["subject", "body"]);
 });
 test("the helper refuses a missing address or product (a template placeholder never ships as a link)", () => {
   assert.throws(() => waitlistHref("CONTACT_ADDRESS", PRODUCT));
@@ -80,5 +80,25 @@ test("the data file gives the header a real subject (the first build shipped an 
   const { default: data } = await import("../src/_data/waitlist.js");
   const d = data();
   assert.equal(d.subject, "Waitlist: wi11iamson products");
-  assert.equal(parseMailto(d.href).subject, d.subject);
+  assert.equal(parseMailto(d.href).params.subject, d.subject);
+});
+
+// From the independent review, Dec 22: each was a way past the first version of the check.
+test("a query parameter can't stand in for the real address or hide the extra fields", () => {
+  const h = waitlistHref("hi@example.com", PRODUCT) + "&amp;address=" + encodeURIComponent(EMAIL) + "&amp;keys=";
+  const f = checkWaitlist([["index.html", menu(button(h))]], opts);
+  has(f, /goes to hi@example.com/); has(f, /adds "address"/);
+});
+test("pushy wording with a curly apostrophe, and the other scarcity forms, still fail", () => {
+  for (const pushy of ["Don\u2019t miss the beta", "Don&rsquo;t miss it", "3 seats left", "A limited beta", "Only 5 places", "The first 10 teams get in"]) {
+    has(checkWaitlist([["index.html", menu(`<p>${pushy}</p>` + button())]], opts), /pushes/);
+  }
+  assert.equal(PUSHY.test("It takes only 2 minutes to set up."), false);
+});
+test("the menu shows the address, for people without a mail app", () => {
+  has(checkWaitlist([["index.html", menu(button()).replace(/<p class="w11-menu-alt">[^<]*<\/p>/, "")]], opts), /doesn't show hello@/);
+});
+test("llms.txt's waitlist check reads the joining line, not the first mention", () => {
+  const two = `# wi11iamson\n\nAbout the waitlist: soon.\n` + llms.split("\n").slice(2).join("\n");
+  assert.deepEqual(checkWaitlist([["index.html", menu(button())]], { ...opts, llms: two }), []);
 });
