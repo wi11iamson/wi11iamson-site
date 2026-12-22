@@ -319,3 +319,13 @@ html:not(.w11-js) .w11-finder-controls:not(.is-ready){display:none}
 /* Jordan, Dec 22: no dot beside "Coming to beta soon"; the Building, Beta, Open steps under it carry the dots.
    Kept here, not in the kit copy, so a kit sync can't bring it back. scripts/products-teaser.mjs checks it. */
 .w11 .w11-menu-panel .w11-label::before{content:none}
+
+/* Products menu waitlist (lib/waitlist.js, scripts/waitlist.mjs): one email button under the teaser line, which
+   carries the invitation (Jordan, Dec 22). The kit's glyph spans the four rows: label, teaser, steps, button. */
+.w11 .w11-menu-panel a.w11-waitlist{color:var(--semantic-text-on-blue);justify-self:start}
+/* The next step's dot (Beta) slowly blinks on and off while the menu is open, like a light on a control panel
+   about to come on. Motion only for people who haven't asked for less. */
+@media screen and (prefers-reduced-motion:no-preference){
+  .w11-menu[open] .w11-menu-panel .w11-status li.on + li::before{animation:w11-next-dot 2.4s var(--motion-ease) infinite}
+}
+@keyframes w11-next-dot{0%,55%,100%{background:var(--dot-off)}70%,85%{background:var(--dot-on)}}

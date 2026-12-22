@@ -1,8 +1,9 @@
 // The Products menu's line, in Jordan's words (Dec 22, 2026): "rework the statement in the products
-// dropdown to something like: Practical tools for everyday work are on the way." Pinned so a later
+// dropdown to something like: Practical tools for everyday work are on the way." Then, with the waitlist (Dec 22):
+// "Update the page to say: Practical tools for everyday work are on the way. Be first to try them with your team." Pinned so a later
 // change can't quietly bring back the old line or reword his. Changing it needs his say-so: update
 // this file, the header, llms.txt and the release notes together.
-export const TEASER = "Practical tools for everyday work are on the way.";
+export const TEASER = "Practical tools for everyday work are on the way. Be first to try them with your team.";
 export const OLD_TEASER = ["Small tools for everyday work are on the way"];
 
 const text = (s) => s.replace(/<[^>]+>/g, "").replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&#x27;|&rsquo;/g, "'").replace(/\s+/g, " ").trim();
