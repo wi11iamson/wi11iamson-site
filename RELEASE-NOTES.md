@@ -12,6 +12,7 @@ What changed on the wi11iamson website, written for the people who visit it.
 ### Improved
 - One simpler footer, with all of the site's links in one place.
 - The home page now opens with what we do: practical AI for real work, starting small, with your people in charge.
+- The Workshops page now says how a session feels in plainer words: plain words, real work and a little fun.
 
 ## 0.1.0 - 2026-12-21
 The first wi11iamson website, at wi11iamson.ai.
