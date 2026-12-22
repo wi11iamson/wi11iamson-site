@@ -3,6 +3,7 @@
 name: ci
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]   # edited: fixing the description reruns the preview check
 permissions:
   contents: read
 jobs:
@@ -24,3 +25,13 @@ jobs:
       - run: npm run check
         env:
           RELEASE_NOTES_BASE: origin/${{ github.base_ref }}
+      # Jordan, Dec 22: "i like seeing it, not just looking at the PR". The description's Preview section gives the
+      # private preview link and a run-on-his-Mac command (scripts/check-pr-preview.mjs). The body goes in by env.
+      - name: preview in the PR description
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_BRANCH: ${{ github.head_ref }}
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          export CHANGED="$(git diff --name-only "$BASE"...HEAD)"
+          node scripts/check-pr-preview.mjs

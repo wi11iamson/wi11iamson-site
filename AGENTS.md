@@ -54,5 +54,6 @@ Write wi11iamson in lowercase everywhere. Never use the word "scary"; use "overw
 - [ ] Independent review by a different agent or person; High findings fixed
 - [ ] brand-check passes for anything a wi11iamson customer will see
 - [ ] Run cost logged; price never below run cost
+- [ ] Preview: the private preview page updated with this branch (`npm run preview`) and a run-on-his-Mac command, both in the PR's Preview section (Jordan, Dec 22: "i like seeing it, not just looking at the PR"). CI checks it
 - [ ] Release notes: a line under Unreleased for anything a visitor would notice; a version bump has its notes
 - [ ] DECISIONS.md updated; Jordan's yes recorded for any one-way door

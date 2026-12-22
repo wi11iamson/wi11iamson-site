@@ -3,6 +3,15 @@ Before:
 
 After:
 
+## Preview
+Private preview (updated with this branch's `npm run preview`): https://claude.ai/artifact/...
+
+On your Mac, from any folder:
+```
+git clone -b <branch> https://github.com/wi11iamson/wi11iamson-site.git ~/wi11iamson-site-preview && cd ~/wi11iamson-site-preview && npm ci && npm start
+```
+Then open http://localhost:8080. Or, for a PR with nothing a visitor sees: No visible change.
+
 ## Door
 - [ ] Two-way only (drafts, branch work). Merging still needs an owner's yes.
 - [ ] One-way door included: <send | spend | publish | delete | merge-main | contact-people | access-change | sign | client-data>
