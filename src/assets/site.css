@@ -314,3 +314,8 @@ html:not(.w11-js) .w11-finder-controls:not(.is-ready){display:none}
 .w11 .w11-legal h2:first-child{margin-top:0}
 .w11 .w11-legal p,.w11 .w11-legal li{line-height:1.65}
 .w11 .w11-legal ul{padding-left:1.2em}
+
+/* ---------- Products menu (partials/header.njk) ---------- */
+/* Jordan, Dec 22: no dot beside "Coming to beta soon"; the Building, Beta, Open steps under it carry the dots.
+   Kept here, not in the kit copy, so a kit sync can't bring it back. scripts/products-teaser.mjs checks it. */
+.w11 .w11-menu-panel .w11-label::before{content:none}
