@@ -6,6 +6,7 @@ What changed on the wi11iamson website, written for the people who visit it.
 ## Unreleased
 
 ### New
+- A Join the waitlist button in the Products menu: one email, and you'll be first to hear when our products open for beta.
 - Privacy, Terms and Accessibility pages, linked from the bottom of every page.
 - A plain summary of the site that AI assistants can read, so they describe us accurately.
 
