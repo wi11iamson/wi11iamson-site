@@ -11,6 +11,9 @@ jordan
 ## Agents that work here
 - builder: copy and layout changes on a branch.
 - reviewer: checks each change before Jordan merges.
+- antigravity: visual QA of every page at desktop and phone widths, suggested front-end fixes (layout, alignment, the dot animations) and second-opinion reviews of other agents' pull requests. For now it pushes no code: each fix arrives in a GitHub issue titled "Visual QA" and the date, with screenshots, and the builder puts it on a branch. Once its growth path lets it push, its branch names start with `ag/` and no other agent pushes to them. Its rules and growth path are `projects/brand/operating/agents/instructions/antigravity.md` and its roster entry in the wi11iamson monorepo.
+
+Lanes: work only on branches you made. Before starting, list open pull requests; if one already changes the same files, comment there instead. The builder and Antigravity both touch layout until Antigravity owns the front end; this check keeps them apart. Antigravity runs on Jordan's personal Google account, so it never touches client data, and Gemini (same account) is never its independent reviewer.
 
 ## Doors
 Two-way doors (go ahead, then log it in DECISIONS.md or the pull request): drafts, branches, pull requests, evals, review comments, private previews.
