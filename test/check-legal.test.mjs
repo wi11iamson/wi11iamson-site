@@ -125,6 +125,14 @@ test("words: the old workshops line fails", () => assert.ok(has(fails({ "worksho
 test("words: every form of calm fails", () => {
   for (const w of ["calmly", "calming", "calmer", "calmest", "calmness"]) assert.ok(has(fails({ "a/index.html": `<p>We help ${w}.</p>` }), /names the feeling/), w);
 });
+// review finding: descriptions, alt text and script-drawn copy are read too
+test("words: a meta description or alt text naming the feeling fails", () => {
+  assert.ok(has(fails({ "a/index.html": '<meta name="description" content="A calm start with AI."><p>Hi</p>' }), /names the feeling/));
+  assert.ok(has(fails({ "a/index.html": '<meta property="og:description" content="Calmly start."><p>Hi</p>' }), /names the feeling/));
+  assert.ok(has(fails({ "a/index.html": '<img src="x.png" alt="A calm office"><p>Hi</p>' }), /names the feeling/));
+});
+test("words: a script's text naming the feeling fails", () => assert.ok(has(fails({}, { js: { "assets/finder.js": "const tasks = ['Keep the books calm'];" } }), /script's text names the feeling/)));
+test("words: a script variable called calm passes", () => assert.equal(fails({}, { js: { "assets/a.js": "const calm = 1; // calm\nlet x = 'plain words';" } }).fails.filter((f) => /feeling/.test(f)).length, 0));
 test("words: calm in a class name or script passes", () => assert.equal(fails({ "a/index.html": '<p class="calm-band">Plain words, real work and a little fun.</p><script>const calm = 1;</script>' }).fails.filter((f) => /feeling/.test(f)).length, 0));
 
 // A local form only filters the page (the release log's controls). Found when the release log branch

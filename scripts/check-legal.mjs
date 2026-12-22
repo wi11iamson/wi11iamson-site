@@ -170,7 +170,18 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
 
     // words
     if (RETIRED.test(text(html))) fails.push(`${name}: uses a retired word ("${text(html).match(RETIRED)[0]}")`);
-    if (FEELING.test(text(html))) fails.push(`${name}: names the feeling ("${text(html).match(FEELING)[0]}"); calm is a feeling we bring, never a word we write`);
+    // what people read besides the body: search and link-preview descriptions, alt text, labels, titles, form hints
+    const said = [text(html), ...[...html.matchAll(/<meta\b[^>]*(?:name|property)="(?:description|og:description|og:title|twitter:description)"[^>]*>/gi)].map((m) => attr(m[0], "content") || ""),
+      ...[...html.matchAll(/\s(?:alt|title|aria-label|placeholder|value)="([^"]*)"/gi)].map((m) => m[1])].join(" ");
+    if (FEELING.test(said)) fails.push(`${name}: names the feeling ("${said.match(FEELING)[0]}"); calm is a feeling we bring, never a word we write`);
+  }
+
+  // copy drawn by scripts (the home page's task finder): the strings in each script can't name the feeling either
+  for (const file of files.filter((f) => f.endsWith(".js"))) {
+    const js = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    for (const m of js.matchAll(/(["'`])((?:\\.|(?!\1)[^\\])*)\1/g)) {
+      if (FEELING.test(m[2])) { fails.push(`${relative(root, file)}: a script's text names the feeling ("${m[2].match(FEELING)[0]}")`); break; }
+    }
   }
 
   // requests from stylesheets: an @import or url() to another site is how web fonts leak
