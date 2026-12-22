@@ -120,6 +120,12 @@ test("requests: a stylesheet importing a font from another site fails", () => {
 });
 test("requests: a preconnect to another site fails", () => assert.ok(has(fails({ "a/index.html": '<link rel="preconnect" href="https://fonts.gstatic.com">' }), /from another site/)));
 test("words: the retired word fails", () => assert.ok(has(fails({ "a/index.html": "<p>AI can feel scary</p>" }), /retired word/)));
+// Jordan, Dec 22: "The word calm should not show up in our outward-facing material". The live workshops line, then every form.
+test("words: the old workshops line fails", () => assert.ok(has(fails({ "workshops/index.html": "<p>Calm, useful and a little fun.</p>" }), /names the feeling \("Calm"\)/)));
+test("words: every form of calm fails", () => {
+  for (const w of ["calmly", "calming", "calmer", "calmest", "calmness"]) assert.ok(has(fails({ "a/index.html": `<p>We help ${w}.</p>` }), /names the feeling/), w);
+});
+test("words: calm in a class name or script passes", () => assert.equal(fails({ "a/index.html": '<p class="calm-band">Plain words, real work and a little fun.</p><script>const calm = 1;</script>' }).fails.filter((f) => /feeling/.test(f)).length, 0));
 
 // A local form only filters the page (the release log's controls). Found when the release log branch
 // met the contact form branch (Dec 21): the checks read every form as a contact form.
@@ -169,3 +175,4 @@ test("llms.txt: a link off the site fails", () => assert.ok(has(llmsWith(okLlms 
 test("llms.txt: a public page it doesn't list fails", () => assert.ok(has(llmsWith(okLlms.replace("- [P](https://wi11iamson.ai/privacy/)\n", "")), /doesn't list privacy/)));
 test("llms.txt: no contact address fails", () => assert.ok(has(llmsWith(okLlms.replace("hello@wi11iamson.ai", "us")), /doesn't give hello@/)));
 test("privacy: a live form whose host the notice doesn't name fails", () => assert.ok(has(fails({ "contact/index.html": goodForm, "privacy/index.html": "<p>Our own service keeps nothing.</p>" }), /name who runs the form service/)));
+test("llms.txt: naming the feeling fails", () => assert.ok(has(llmsWith("# wi11iamson\n\n> A calm way to start with AI.\n\nEmail hello@wi11iamson.ai.\n"), /llms.txt names the feeling/)));

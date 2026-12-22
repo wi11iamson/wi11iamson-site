@@ -122,3 +122,9 @@ Jordan asked to resolve PR #7's conflicts ("okay go resolve the conflicts and th
 
 ## 2026-12-22 · Home hero: an impact statement, not a question
 Jordan: "We should update the main webpage top hero heading and subheading to move away from a question and towards an impact statement". Headline "Practical AI for real work." and subheadline "Get the most out of your AI solutions and tools—starting small, with your people in charge.", word for word. The home page description carries both, and llms.txt's Home line now reads the home page's own description instead of the site-wide one, so it can't fall behind the hero. `scripts/hero-copy.mjs` pins the wording; `npm run check` fails the build if the headline, subheadline, description or llms.txt line drift, or if the old question comes back (it fails 6 ways on the old page). The site tagline and footer line ("AI tools for the work you already do") are unchanged. Layout and the dots finder are unchanged; the headline is shorter, so it takes two lines where the old one took three.
+
+## 2026-12-22 · Calm is a feeling, never a word on the site
+Jordan: "The word calm should not show up in our outward-facing material. That is very intentionally. Meant to be a feeling we bring, not an outward facing message".
+
+1. **Copy**: the Workshops page's "How it should feel" line read "Calm, useful and a little fun." It now reads "Plain words, real work and a little fun." The rest of the line is unchanged. No other page, llms.txt or the release notes used the word.
+2. **Check**: `scripts/check-legal.mjs` fails any page or llms.txt that uses calm in any form (calmly, calming, calmer, calmest, calmness), visible text only. Four new tests; three fail on the old check (the old workshops line, every form, llms.txt) and one guards class names and scripts. The same rule is brand-check L21 in the monorepo.

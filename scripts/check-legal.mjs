@@ -14,7 +14,7 @@
 //             names no form service; no page or script calls one
 //  llms.txt   the summary for AI agents exists, is plain text, links every public page and only
 //             real ones, gives the contact address, and names nothing internal, no prices or people
-//  words      no page uses the word the brand rules retire
+//  words      no page uses the word the brand rules retire, or names the feeling (calm) instead of showing it
 // Usage: node scripts/check-legal.mjs _site   (exit 1 on any failure)
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
@@ -24,6 +24,9 @@ const LEGAL = ["/privacy/", "/terms/", "/accessibility/"];
 const SITE_LINKS = ["/advisory/", "/workshops/", "/about/", "/contact/"];
 const STORAGE = /\b(document\.cookie|localStorage|sessionStorage|indexedDB|sendBeacon)\b/;
 const RETIRED = /\bscary\b/i;
+// Jordan, Dec 22: "The word calm should not show up in our outward-facing material. That is very
+// intentionally. Meant to be a feeling we bring, not an outward facing message". Every form, every page and llms.txt.
+const FEELING = /\bcalm(?:ly|ing|ness|er|est|ed|s)?\b/i;
 // form services: Jordan's word (Dec 21) was that we don't need one, so naming or calling one fails
 // what llms.txt must never say: prices, people, and the names of internal work
 const LLMS_BANNED = /\$\s?\d|\b(jordan|runbook|backlog|bootstrap|monorepo|pricing|price[sd]?|internal|marge|idc|optum|unitedhealth|confidential)\b/i;
@@ -167,6 +170,7 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
 
     // words
     if (RETIRED.test(text(html))) fails.push(`${name}: uses a retired word ("${text(html).match(RETIRED)[0]}")`);
+    if (FEELING.test(text(html))) fails.push(`${name}: names the feeling ("${text(html).match(FEELING)[0]}"); calm is a feeling we bring, never a word we write`);
   }
 
   // requests from stylesheets: an @import or url() to another site is how web fonts leak
@@ -217,6 +221,7 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
     if (!llms.includes(site.contactEmail)) fails.push(`llms.txt doesn't give ${site.contactEmail}`);
     const internal = llms.match(LLMS_BANNED);
     if (internal) fails.push(`llms.txt mentions "${internal[0]}", which isn't on the public site`);
+    if (FEELING.test(llms)) fails.push(`llms.txt names the feeling ("${llms.match(FEELING)[0]}"); calm is a feeling we bring, never a word we write`);
     for (const p of (opts.hiddenNames || [])) if (p && llms.toLowerCase().includes(p.toLowerCase())) fails.push(`llms.txt names "${p}", which isn't public yet`);
     const linked = new Set();
     for (const m of llms.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)) {

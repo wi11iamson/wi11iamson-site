@@ -43,7 +43,7 @@ Same rules as every wi11iamson product; the full rule book is `tools/monorepo/RE
 - The release log page is `src/releases.njk`, rendered from the notes (and from any public product notes in `releases/`). It has no URL until `releaseLogLive` is true in `src/_data/site.json`, which is Jordan's yes. Private preview: `npm run preview:releases`. Its filter script `src/assets/release-log.js` and the reader `lib/release-notes.js` are copies of the monorepo's; change both together.
 
 ## Brand
-Write wi11iamson in lowercase everywhere. Never use the word "scary"; use "overwhelming". Run brand-check on anything customers will see.
+Write wi11iamson in lowercase everywhere. Never use the word "scary"; use "overwhelming". Never use the word "calm" in any form: it is a feeling we bring, not a message (Jordan, Dec 22); show it with a small step and plain words. `npm run check` fails both. Run brand-check on anything customers will see.
 
 ## Definition of done
 - [ ] Work is on its own branch, one skill or change per branch
