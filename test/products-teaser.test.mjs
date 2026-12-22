@@ -13,7 +13,7 @@ test("passes with Jordan's line on every page and once in llms.txt", () => {
 });
 test("fails when the old line comes back", () => {
   const f = checkProductsTeaser([["index.html", menu("Small tools for everyday work are on the way, each with its own name.")]], llms);
-  assert.ok(f.some((x) => /old products line/.test(x)) && f.some((x) => /Products menu says/.test(x)), f.join("\n"));
+  assert.ok(f.some((x) => /still says the old line/.test(x)) && f.some((x) => /Products menu says/.test(x)), f.join("\n"));
 });
 test("fails when the line is reworded", () => {
   const f = checkProductsTeaser([["index.html", menu("Practical tools for everyday work are coming.")]], llms);
@@ -30,6 +30,14 @@ test("fails when the menu shows the line twice", () => {
 test("fails when the menu has lost its statement line", () => {
   const f = checkProductsTeaser([["index.html", menu(TEASER).replace(/<p class="w11-menu-teaser">[^<]*<\/p>/, "")]], llms);
   assert.ok(f.some((x) => /0 statement lines/.test(x)), f.join("\n"));
+});
+test("finds the menu when it carries more classes", () => {
+  const f = checkProductsTeaser([["index.html", menu("Tools are on the way.").replace('class="w11-menu"', 'class="w11-menu is-open"')]], llms);
+  assert.ok(f.some((x) => /Products menu says/.test(x)), f.join("\n"));
+});
+test("doesn't flag a page that quotes the old line outside the menu", () => {
+  const page = menu(TEASER) + "<p>Earlier the menu said: Small tools for everyday work are on the way, each with its own name.</p>";
+  assert.deepEqual(checkProductsTeaser([["releases/index.html", page]], llms), []);
 });
 test("fails when no page has the Products menu", () => {
   const f = checkProductsTeaser([["index.html", "<main><h1>Hi</h1></main>"]], llms);

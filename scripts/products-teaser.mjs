@@ -13,10 +13,11 @@ export function checkProductsTeaser(pages, llms) {
   const fails = [];
   let menus = 0;
   for (const [name, html] of pages) {
-    for (const old of OLD_TEASER) if (text(html).includes(old)) fails.push(`${name}: still says the old products line "${old}"`);
-    const panel = html.match(/<details class="w11-menu"[^>]*>[\s\S]*?<div class="w11-menu-panel"[^>]*>([\s\S]*?)<\/div>\s*<\/details>/);
+    // the menu may carry more classes; a release note quoting the old line elsewhere on a page is fine
+    const panel = html.match(/<details class="[^"]*\bw11-menu\b[^"]*"[^>]*>[\s\S]*?<div class="[^"]*\bw11-menu-panel\b[^"]*"[^>]*>([\s\S]*?)<\/div>\s*<\/details>/);
     if (!panel) continue;
     menus++;
+    for (const old of OLD_TEASER) if (text(panel[1]).includes(old)) fails.push(`${name}: Products menu still says the old line "${old}"`);
     const lines = [...panel[1].matchAll(/<p class="w11-menu-teaser"[^>]*>([\s\S]*?)<\/p>/g)].map((m) => text(m[1]));
     if (lines.length !== 1) fails.push(`${name}: Products menu has ${lines.length} statement lines, expected 1`);
     else if (lines[0] !== TEASER) fails.push(`${name}: Products menu says "${lines[0]}", expected "${TEASER}"`);
