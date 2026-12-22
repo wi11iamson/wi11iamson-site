@@ -19,7 +19,9 @@ To start a conversation, email {{ site.contactEmail }} with one task that takes 
 {% for url in main %}{% for p in collections.all %}{% if p.url == url %}
 - [{{ p.data.title | safe }}]({{ site.url }}{{ p.url }}): {{ p.data.description | safe }}
 {%- endif %}{% endfor %}{% endfor %}
-- [Home]({{ site.url }}/): {{ site.description | safe }}
+{%- for p in collections.all %}{% if p.url == "/" %}
+- [Home]({{ site.url }}/): {{ (p.data.description or site.description) | safe }}
+{%- endif %}{% endfor %}
 
 ## Optional
 {% for url in legal %}{% for p in collections.all %}{% if p.url == url %}
