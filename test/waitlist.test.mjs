@@ -9,7 +9,7 @@ import { checkWaitlist, parseMailto, PUSHY } from "../scripts/waitlist.mjs";
 const EMAIL = "hello@wi11iamson.ai", PRODUCT = "wi11iamson products";
 const href = waitlistHref(EMAIL, PRODUCT).replace(/&/g, "&amp;");
 const button = (h = href, label = LABEL, cls = "w11-btn w11-btn--primary w11-waitlist") => `<a class="${cls}" href="${h}">${label}</a>`;
-const menu = (inner) => `<header><nav><details class="w11-menu">\n <summary>Products</summary>\n <div class="w11-menu-panel">\n  <p class="w11-label">Coming to beta soon</p>\n  <p class="w11-menu-teaser">Practical tools for everyday work are on the way.</p>\n  <p class="w11-menu-nudge">${NUDGE}</p>\n  ${inner}\n  <p class="w11-menu-alt">Opens an email to ${EMAIL}</p>\n </div>\n</details></nav></header><main><h1>Hi</h1></main>`;
+const menu = (inner) => `<header><nav><details class="w11-menu">\n <summary>Products</summary>\n <div class="w11-menu-panel">\n  <p class="w11-label">Coming to beta soon</p>\n  <p class="w11-menu-teaser">Practical tools for everyday work are on the way.</p>\n  <p class="w11-menu-nudge">${NUDGE}</p>\n  ${inner}\n </div>\n</details></nav></header><main><h1>Hi</h1></main>`;
 const llms = `# wi11iamson\n\nTo join the waitlist for wi11iamson's products and be first to try them, email ${EMAIL} with the subject "Waitlist: ${PRODUCT}".\n`;
 const opts = { email: EMAIL, product: PRODUCT, llms };
 const has = (f, re) => assert.ok(f.some((x) => re.test(x)), f.join("\n") || "no failures");
@@ -95,8 +95,11 @@ test("pushy wording with a curly apostrophe, and the other scarcity forms, still
   }
   assert.equal(PUSHY.test("It takes only 2 minutes to set up."), false);
 });
-test("the menu shows the address, for people without a mail app", () => {
-  has(checkWaitlist([["index.html", menu(button()).replace(/<p class="w11-menu-alt">[^<]*<\/p>/, "")]], opts), /doesn't show hello@/);
+test("the 'Opens an email to ...' line under the button stays gone (Jordan, Dec 22)", () => {
+  has(checkWaitlist([["index.html", menu(button() + `<p class="w11-menu-alt">Opens an email to ${EMAIL}</p>`)]], opts), /Jordan asked for it gone/);
+  has(checkWaitlist([["index.html", menu(button() + `<p>Opens an email to ${EMAIL}</p>`)]], opts), /Jordan asked for it gone/);
+  const header = readFileSync(new URL("../src/_includes/partials/header.njk", import.meta.url), "utf8");
+  assert.ok(!/w11-menu-alt|Opens an email/i.test(header), "the line is back in the header partial");
 });
 test("llms.txt's waitlist check reads the joining line, not the first mention", () => {
   const two = `# wi11iamson\n\nAbout the waitlist: soon.\n` + llms.split("\n").slice(2).join("\n");

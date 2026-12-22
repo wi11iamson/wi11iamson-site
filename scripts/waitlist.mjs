@@ -54,7 +54,8 @@ export function checkWaitlist(pages, { email, product, llms } = {}) {
         for (const k of mt.keys) if (!["subject", "body"].includes(k)) fails.push(`${name}: the waitlist link adds "${k}"; only a subject and a short body`);
       }
     }
-    if (email && !text(body).includes(email)) fails.push(`${name}: the Products menu doesn't show ${email}; people without a mail app need the address`);
+    // Jordan, Dec 22: "get rid of the "opens email..." text on the bottom". The button stands alone.
+    if (/\bw11-menu-alt\b|opens an email/i.test(body)) fails.push(`${name}: the "Opens an email to ..." line is back under the waitlist button; Jordan asked for it gone`);
     if (/href="\/contact\/"/.test(body)) fails.push(`${name}: the Products menu still sends people to the contact page; the waitlist button replaces it`);
     const words = text(body);
     const pushy = words.match(PUSHY);
