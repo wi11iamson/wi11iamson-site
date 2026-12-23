@@ -25,12 +25,68 @@ jobs:
       - run: npm run check
         env:
           RELEASE_NOTES_BASE: origin/${{ github.base_ref }}
-      # Jordan, Dec 22: "i like seeing it, not just looking at the PR". The description's Preview section gives the
-      # private preview link and a run-on-his-Mac command (scripts/check-pr-preview.mjs). The body goes in by env.
+      # Dependabot PRs: hand the built site to the compare job, which builds main without any of this PR's code.
+      - name: keep the built site for the compare job
+        if: github.event.pull_request.user.login == 'dependabot[bot]'
+        uses: actions/upload-artifact@v4
+        with:
+          name: branch-site
+          path: _site
+          retention-days: 1
+
+  # Dependabot PRs have no Preview section. This job checks out main only, builds it, and compares it with the
+  # branch's built site. No package from the PR is installed or run here, so nothing in the PR can set the answer.
+  # Identical output means no visitor can see the change (scripts/check-pr-preview.mjs).
+  compare:
+    needs: check
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      same: ${{ steps.diff.outputs.same }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.base_ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/download-artifact@v4
+        with:
+          name: branch-site
+          path: ${{ runner.temp }}/branch-site
+      - id: diff
+        run: |
+          if diff -r _site "$RUNNER_TEMP/branch-site" > "$RUNNER_TEMP/site.diff"; then
+            echo "The built site is identical to main."; echo "same=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "The built site differs from main:"; head -40 "$RUNNER_TEMP/site.diff"
+          fi
+
+  # Jordan, Dec 22: "i like seeing it, not just looking at the PR". The description's Preview section gives the
+  # private preview link and a run-on-his-Mac command (scripts/check-pr-preview.mjs). The body goes in by env.
+  # This job installs no packages: the script uses only Node itself.
+  preview:
+    needs: [check, compare]
+    if: always() && needs.check.result == 'success' && needs.compare.result != 'failure' && needs.compare.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
       - name: preview in the PR description
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_BRANCH: ${{ github.head_ref }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          SAME_BUILD: ${{ needs.compare.outputs.same }}
           BASE: origin/${{ github.base_ref }}
         run: |
           export CHANGED="$(git diff --name-only "$BASE"...HEAD)"

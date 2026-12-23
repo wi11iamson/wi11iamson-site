@@ -1,0 +1,36 @@
+# Dependabot version updates for the public site (Dec 23). Security updates are a repo setting and run on their own.
+# One grouped PR per ecosystem a week, so updates arrive as a small batch, never a stream.
+# Every Dependabot PR waits on Jordan's merge, because merging main publishes the site.
+# The plan for handling alerts and these PRs: tools/monorepo/SECURITY.md in the wi11iamson monorepo.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/Chicago"
+    open-pull-requests-limit: 3
+    groups:
+      site-build:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    labels: ["dependencies"]
+  - package-ecosystem: "docker"
+    directory: "/services/contact"
+    schedule:
+      interval: "monthly"
+      timezone: "America/Chicago"
+    open-pull-requests-limit: 1
+    labels: ["dependencies"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+      timezone: "America/Chicago"
+    open-pull-requests-limit: 2
+    groups:
+      actions:
+        patterns: ["*"]
+    labels: ["dependencies"]
