@@ -1,5 +1,5 @@
 # The contact receiver: one file, no dependencies.
-FROM node:22-alpine
+FROM node:26-alpine
 WORKDIR /app
 COPY package.json server.mjs ./
 USER node
