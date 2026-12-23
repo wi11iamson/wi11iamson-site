@@ -41,3 +41,44 @@ test("the PR template asks for the preview, and CI runs the check on edits to th
   assert.match(ci, /check-pr-preview\.mjs/); assert.match(ci, /edited/);
   assert.match(ci, /PR_BODY: \$\{\{ github\.event\.pull_request\.body \}\}/, "the body must reach the script through env, not inline in the shell");
 });
+
+// Dec 23: Dependabot's first PR (#17) failed here only because Dependabot writes its own description.
+const BOT = "dependabot/npm_and_yarn/npm_and_yarn-3ceb9e4778";
+const botBody = "Bumps the npm_and_yarn group with 1 update in the / directory: domutils.\n";
+const LOCK = ["package.json", "package-lock.json"];
+const BY_BOT = { sameBuild: true, author: "dependabot[bot]" };
+test("a Dependabot update with a byte-identical build passes without a Preview section", () => {
+  assert.deepEqual(checkPreview(botBody, BOT, LOCK, BY_BOT), []);
+  assert.deepEqual(checkPreview(botBody, "dependabot/github_actions/x", [".github/workflows/ci.yml"], BY_BOT), []);
+  assert.deepEqual(checkPreview(botBody, "dependabot/docker/x", ["services/contact/Dockerfile"], BY_BOT), []);
+});
+test("a Dependabot update that changes the built site still needs a Preview section", () => {
+  has(checkPreview(botBody, BOT, LOCK, { ...BY_BOT, sameBuild: false }), /changes the built site/);
+  has(checkPreview(botBody, BOT, LOCK, { author: "dependabot[bot]" }), /changes the built site/);
+});
+test("the Dependabot pass is only for dependency files, on a dependabot/ branch, opened by Dependabot", () => {
+  has(checkPreview(botBody, BOT, [...LOCK, "src/index.njk"], BY_BOT), /no "## Preview" section/);
+  has(checkPreview(botBody, "deps/bump", LOCK, BY_BOT), /no "## Preview" section/);
+  has(checkPreview(botBody, BOT, [], BY_BOT), /no "## Preview" section/);
+  // review, Dec 23: anyone can name a branch dependabot/..., so the author has to be Dependabot too
+  has(checkPreview(botBody, BOT, LOCK, { ...BY_BOT, author: "someone" }), /no "## Preview" section/);
+  has(checkPreview(botBody, BOT, LOCK, { sameBuild: true }), /no "## Preview" section/);
+});
+test("CI compares the sites in a job that runs none of the PR's code, and only for Dependabot's own PRs", () => {
+  const ci = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+  const compare = ci.slice(ci.indexOf("\n  compare:"), ci.indexOf("\n  preview:"));
+  const preview = ci.slice(ci.indexOf("\n  preview:"));
+  assert.ok(compare.length > 0 && preview.length > 0, "compare and preview are their own jobs");
+  assert.match(compare, /if: github\.event\.pull_request\.user\.login == 'dependabot\[bot\]'/);
+  assert.match(compare, /ref: \$\{\{ github\.base_ref \}\}/, "compare checks out main, not the PR");
+  assert.match(compare, /echo "same=1" >> "\$GITHUB_OUTPUT"/);
+  assert.doesNotMatch(ci, /GITHUB_ENV/, "no step may hand the answer on through the job environment");
+  assert.doesNotMatch(preview, /npm (ci|install)/, "the preview job installs no packages");
+  assert.match(preview, /SAME_BUILD: \$\{\{ needs\.compare\.outputs\.same \}\}/);
+  assert.match(preview, /PR_AUTHOR: \$\{\{ github\.event\.pull_request\.user\.login \}\}/);
+});
+test("dependabot.yml watches every dependency file the site has", () => {
+  const dep = readFileSync(new URL("../.github/dependabot.yml", import.meta.url), "utf8");
+  for (const eco of ["npm", "github-actions", "docker"]) assert.match(dep, new RegExp(`package-ecosystem: "${eco}"`));
+  assert.match(dep, /directory: "\/services\/contact"/);
+});
