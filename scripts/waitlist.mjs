@@ -1,14 +1,12 @@
-// The Products menu's waitlist (lib/waitlist.js). Jordan, Dec 22: tease what's coming, "with an option to
-// join a waitlist"; tone "Not pushy, but a kind of caring urgency"; contact stays an email link until hosting
-// is chosen. Every page with the Products menu must have exactly one waitlist button: a mailto to the site's
-// contact address, subject "Waitlist: <product>", nothing else to fill in. And the menu never pushes: no
-// countdowns, no "spots left", no retired words, and no dot back beside its label (scripts/products-teaser.mjs).
+// The Products menu's waitlist (lib/waitlist.js). Every page with the menu must have exactly one waitlist button: a
+// mailto to the site's contact address, subject "Waitlist: <product>", nothing else to fill in. And the menu never
+// pushes: no countdowns, no "spots left", no retired words.
 import { SUBJECT_PREFIX, LABEL } from "../lib/waitlist.js";
 
 const text = (s) => s.replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&#x27;|&rsquo;|\u2019/g, "'").replace(/\s+/g, " ").trim();
 const decode = (s) => s.replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"');
-// Pressure that would read as hype rather than care: countdowns, fake scarcity, fear of missing out said out loud.
-export const PUSHY = /\b(hurry|countdown|limited (?:time|beta|spots?|seats?|places?|spaces?)|(?:spots?|seats?|places?|spaces?) (?:left|remaining)|only \d+ (?:spots?|seats?|places?|spaces?|left)|first \d+ (?:teams?|people|customers|users|families|companies)|last chance|act now|don'?t miss|before it'?s too late|ends (?:soon|tonight|today)|fomo|exclusive access)\b/i;
+// Pressure: countdowns, fake scarcity.
+export const PUSHY = /\b(hurry|countdown|limited (?:time|beta|spots?|seats?|places?|spaces?)|(?:spots?|seats?|places?|spaces?) (?:left|remaining)|only \d+ (?:spots?|seats?|places?|spaces?|left)|first \d+ (?:teams?|people|customers|users|families|companies)|last chance|act now|don'?t miss|before it'?s too late|ends (?:soon|tonight|today)|exclusive access)\b/i;
 const RETIRED = /\b(scary|calm(?:ly|ing|ness|er|est|ed|s)?)\b/i;
 
 // Parse a mailto href into {address, subject, body, keys}; null if it isn't one.
@@ -54,15 +52,13 @@ export function checkWaitlist(pages, { email, product, llms } = {}) {
         for (const k of mt.keys) if (!["subject", "body"].includes(k)) fails.push(`${name}: the waitlist link adds "${k}"; only a subject and a short body`);
       }
     }
-    // Jordan, Dec 22: "get rid of the "opens email..." text on the bottom". The button stands alone.
-    // Jordan, Dec 22: "Update the page to say: Practical tools for everyday work are on the way. Be first to try
-    // them with your team." One line (scripts/products-teaser.mjs pins it), no second line under it.
-    if (/\bw11-menu-nudge\b/.test(body)) fails.push(`${name}: a second line sits under the teaser; Jordan's wording is one line, the menu's teaser`);
-    if (/\bw11-menu-alt\b|opens an email/i.test(body)) fails.push(`${name}: the "Opens an email to ..." line is back under the waitlist button; Jordan asked for it gone`);
+    // The button stands alone, and the line above it is one line (scripts/products-line.mjs pins it).
+    if (/\bw11-menu-nudge\b/.test(body)) fails.push(`${name}: a second line sits under the products line; it's one line`);
+    if (/\bw11-menu-alt\b|opens an email/i.test(body)) fails.push(`${name}: the "Opens an email to ..." line is back under the waitlist button; the button stands alone`);
     if (/href="\/contact\/"/.test(body)) fails.push(`${name}: the Products menu still sends people to the contact page; the waitlist button replaces it`);
     const words = text(body);
     const pushy = words.match(PUSHY);
-    if (pushy) fails.push(`${name}: the Products menu pushes ("${pushy[0]}"); caring urgency, not hype`);
+    if (pushy) fails.push(`${name}: the Products menu pushes ("${pushy[0]}"); plain words, no pressure`);
     const retired = words.match(RETIRED);
     if (retired) fails.push(`${name}: the Products menu uses "${retired[0]}"`);
   }

@@ -1,10 +1,6 @@
-# Grounding card (wi11iamson Constitution, "The grounding card"). One per repo.
-purpose: "The public wi11iamson website (advisory, workshops, products teaser), Eleventy on GitHub Pages."
-owner: jordan
+purpose: "The public wi11iamson website (advisory, workshops, products), Eleventy on GitHub Pages."
+owner: wi11iamson
 data_class: public
-dhm: "Delight: a first-time visitor knows who, what and why at a glance. Hard to copy: the dot system. Margin: static pages, no run cost."
-evals: "brand-check and experience-check (wi11iamson-brand) on every built page; npm run check"
-price_vs_run_cost: "n/a, free GitHub Pages hosting"
+repo: public   # no working notes here: scripts/check-private-notes.mjs
 one_way_doors: [send, spend, publish, delete, merge-main, contact-people, access-change, sign, client-data]
-feedback_channel: "Jordan's edits"
-loop: "Jordan's reviews become experience rules and eval cases in the design kit"
+evals: "npm run check and npm test"

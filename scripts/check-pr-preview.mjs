@@ -1,20 +1,20 @@
 // Every pull request that changes what a visitor sees comes with a way to see it running, not only the diff.
-// Jordan, Dec 22: "can you show me the site in a local running version? i like seeing it, not just looking at
-// the PR". So the PR description's "## Preview" section must give both:
+// The PR description's "## Preview" section must give both:
 //   - the private preview page, a claude.ai/artifact link, updated with the branch's build (npm run preview)
-//   - a command that runs the branch on his Mac from any folder: git clone with the full repo URL and -b <branch>
+//   - a command that runs the branch on a Mac from any folder: git clone with the full repo URL and -b <branch>
 // A PR that changes nothing a visitor sees says "No visible change" in that section instead.
 // Dependabot writes its own descriptions, so its PRs carry no Preview section. One of them passes only when
 // Dependabot opened it (PR_AUTHOR dependabot[bot], not just a dependabot/ branch name), it changes nothing but
 // dependency and workflow files, AND the ci workflow's compare job, which runs none of the PR's code, built main
 // into a site identical to the branch's (SAME_BUILD=1). If the built site differs, it needs a Preview section
-// like any other PR, added by whoever reviews it (Dec 23, the first Dependabot PR failed here). The exemption
+// like any other PR, added by whoever reviews it. The exemption
 // is about what a visitor sees, not whether a package can be trusted; the review still reads the update.
 // Usage in CI: PR_BODY, PR_BRANCH and CHANGED (newline-separated paths) in the environment.
 //   node scripts/check-pr-preview.mjs        (exit 1 on any failure)
 import { fileURLToPath } from "node:url";
+import { checkText, checkCommits } from "./check-private-notes.mjs";
 
-export const REPO_URL = "https://github.com/wi11iamson/wi11iamson-site";
+export const REPO_URL = "https://github.com/wi11iamson/wi11iamson.ai";
 // What a visitor sees: the pages, their data, styles and scripts, and the code that builds them.
 export const VISIBLE = /^(src\/|lib\/|eleventy\.config\.js$|package(-lock)?\.json$)/;
 // What Dependabot changes: manifests, lockfiles, the contact service's Dockerfile and workflow files.
@@ -37,7 +37,7 @@ export function checkPreview(body, branch, changed = [], { sameBuild = false, au
       fails.push('this dependency update changes the built site, so it needs a "## Preview" section like any other PR');
       return fails;
     }
-    fails.push('the PR description has no "## Preview" section (Jordan: "i like seeing it, not just looking at the PR")');
+    fails.push('the PR description has no "## Preview" section');
     return fails;
   }
   if (/\bno visible change\b/i.test(sec)) {
@@ -59,8 +59,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const changed = (process.env.CHANGED || "").split("\n").map((s) => s.trim()).filter(Boolean);
   const opts = { sameBuild: process.env.SAME_BUILD === "1", author: process.env.PR_AUTHOR || "" };
   const fails = checkPreview(process.env.PR_BODY, process.env.PR_BRANCH, changed, opts);
+  // the title, the description and the commit messages are as public as the code
+  if (opts.author !== BOT) fails.push(...checkText("the pull request", [process.env.PR_TITLE, process.env.PR_BRANCH, process.env.PR_BODY].join("\n")), ...checkCommits(process.env.BASE));
   if (!fails.length && opts.sameBuild && dependencyOnly(process.env.PR_BRANCH, changed, opts.author)) console.log("ok    dependency update only, and the built site matches main exactly");
   for (const f of fails) console.log(`FAIL  ${f}`);
-  console.log(`pr preview: ${fails.length} failures`);
+  console.log(`pull request: ${fails.length} failures`);
   process.exit(fails.length ? 1 : 0);
 }

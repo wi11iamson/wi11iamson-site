@@ -1,5 +1,4 @@
-// The Products menu's waitlist (lib/waitlist.js). Products aren't named in public until they're ready
-// (AGENTS.md), so the site's waitlist is for wi11iamson's products as a whole: site.json waitlistProduct.
+// The Products menu's waitlist (lib/waitlist.js). The site's waitlist is for wi11iamson's products as a whole: site.json waitlistProduct.
 import { readFileSync } from "node:fs";
 import { waitlistHref, subject, LABEL } from "../../lib/waitlist.js";
 

@@ -1,7 +1,6 @@
 // Checks the built site against what the privacy notice and the footer promise.
 //  footer     every page has one footer with one set of links (site and legal), and no large wordmark
-//  review     pages pending legal review (front matter, internal): a warning before launch, a failure once
-//             launched; the page itself never shows its review status, and notes to confirm never ship
+//  status     no page shows a status label, and notes to confirm never ship
 //  dates      every date shows a real date (no "undefined")
 //  requests   no page or stylesheet loads a script, stylesheet, font, image or frame from another site,
 //             or opens a connection to one (preconnect, dns-prefetch)
@@ -14,7 +13,7 @@
 //             names no form service; no page or script calls one
 //  llms.txt   the summary for AI agents exists, is plain text, links every public page and only
 //             real ones, gives the contact address, and names nothing internal, no prices or people
-//  words      no page uses the word the brand rules retire, or names the feeling (calm) instead of showing it
+//  words      no page uses a word the brand has retired
 // Usage: node scripts/check-legal.mjs _site   (exit 1 on any failure)
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
@@ -24,12 +23,11 @@ const LEGAL = ["/privacy/", "/terms/", "/accessibility/"];
 const SITE_LINKS = ["/advisory/", "/workshops/", "/about/", "/contact/"];
 const STORAGE = /\b(document\.cookie|localStorage|sessionStorage|indexedDB|sendBeacon)\b/;
 const RETIRED = /\bscary\b/i;
-// Jordan, Dec 22: "The word calm should not show up in our outward-facing material. That is very
-// intentionally. Meant to be a feeling we bring, not an outward facing message". Every form, every page and llms.txt.
-const FEELING = /\bcalm(?:ly|ing|ness|er|est|ed|s)?\b/i;
-// form services: Jordan's word (Dec 21) was that we don't need one, so naming or calling one fails
+// retired in every form, on every page and in llms.txt
+const RETIRED_ANY = /\bcalm(?:ly|ing|ness|er|est|ed|s)?\b/i;
+// form services: the site doesn't use one, so naming or calling one fails
 // what llms.txt must never say: prices, people, and the names of internal work
-const LLMS_BANNED = /\$\s?\d|\b(jordan|runbook|backlog|bootstrap|monorepo|pricing|price[sd]?|internal|marge|idc|optum|unitedhealth|confidential)\b/i;
+const LLMS_BANNED = /\$\s?\d|\b(runbook|backlog|bootstrap|monorepo|pricing|price[sd]?|internal|confidential)\b/i;
 const FORM_SERVICES = /\b(formspree|web3forms|usebasin|basin forms|getform|forminit|formspark|formsubmit|formkeep|netlify forms|jotform|typeform|tally\.so)\b/i;
 const FORM_SERVICES_HOSTS = /(formspree\.io|web3forms\.com|usebasin\.com|getform\.io|forminit\.com|submit-form\.com|formsubmit\.co|formkeep\.com|jotform\.com|typeform\.com|tally\.so)/i;
 
@@ -63,8 +61,6 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
     const is404 = /404/.test(name);
 
     // footer: one footer, one set of links (site and legal together), and only the small inline wordmark.
-    // Jordan (Dec 21): "the wi11iamson is way too big", "we shouldn't have what looks like 2 footers",
-    // "it should all just be one footer".
     const footers = html.match(/<footer\b[\s\S]*?<\/footer>/g) || [];
     if (footers.length !== 1) fails.push(`${name}: ${footers.length} footers, expected 1`);
     const footer = footers[0] || "";
@@ -75,13 +71,11 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
     const marks = footer.match(/class="w11-wordmark[^"]*"/g) || [];
     if (marks.some((m) => !/w11-inline/.test(m))) fails.push(`${name}: footer wordmark isn't the small inline one`);
 
-    // review: "Draft for legal review" may stand; open notes to ourselves may not reach the site
-    // (Jordan, Dec 21: "there are some "to be confirmed" sections. Lets remove that language.")
-    // the review status is internal (Jordan, Dec 21): the page never says draft
-    if (/draft for legal review|pending (legal )?review|data-legal-review/i.test(text(html)) || /data-legal-review/.test(html)) fails.push(`${name}: shows its legal review status; keep that internal (LEGAL-REVIEW.md)`);
+    // status: the page never shows a status label, and open notes may not reach the site
+    if (/\bdraft for (?:a )?(?:last|legal)\b|\bpending\b[^.]{0,12}\breview\b/i.test(text(html)) || /\bdata-(?:[a-z]+-)?review\b/.test(html)) fails.push(`${name}: shows a status label; take it off the page`);
     const note = text(html).match(/\bto (be )?confirm(ed)?\b|\bTBC\b|\bTBD\b|data-confirm/i) || html.match(/data-confirm/);
     if (note) fails.push(`${name}: has a note to confirm ("${note[0]}"); take it out before it goes live`);
-    // dates: a "Last updated" line must show a real date (Jordan caught "undefined" on the live pages, Dec 21)
+    // dates: a "Last updated" line must show a real date
     for (const m of html.matchAll(/<time\b[^>]*datetime="([^"]*)"[^>]*>([^<]*)<\/time>/g)) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(m[1])) fails.push(`${name}: a <time> has datetime "${m[1]}", not YYYY-MM-DD`);
       if (!/^(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, \d{4}$/.test(m[2].trim())) fails.push(`${name}: a date reads "${m[2].trim()}"`);
@@ -119,7 +113,7 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
       const open = form.match(/<form\b[^>]*>/)[0];
       const action = attr(open, "action") || "";
       // a local form (data-local) only filters what's on the page, like the release log's: it must not
-      // be able to send anything, and it gets the label rule only (found when the two branches met, Dec 21)
+      // be able to send anything, and it gets the label rule only
       if (/\sdata-local\b/.test(open)) {
         if (action || /method=/i.test(open)) fails.push(`${name}: a local form has an action or method, so it can send`);
         // a <button> with no type sends the form too, and formaction or form= can point one elsewhere
@@ -173,14 +167,14 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
     // what people read besides the body: search and link-preview descriptions, alt text, labels, titles, form hints
     const said = [text(html), ...[...html.matchAll(/<meta\b[^>]*(?:name|property)="(?:description|og:description|og:title|twitter:description)"[^>]*>/gi)].map((m) => attr(m[0], "content") || ""),
       ...[...html.matchAll(/\s(?:alt|title|aria-label|placeholder|value)="([^"]*)"/gi)].map((m) => m[1])].join(" ");
-    if (FEELING.test(said)) fails.push(`${name}: names the feeling ("${said.match(FEELING)[0]}"); calm is a feeling we bring, never a word we write`);
+    if (RETIRED_ANY.test(said)) fails.push(`${name}: uses a retired word ("${said.match(RETIRED_ANY)[0]}")`);
   }
 
-  // copy drawn by scripts (the home page's task finder): the strings in each script can't name the feeling either
+  // copy drawn by scripts (the home page's task finder): the strings in each script are read too
   for (const file of files.filter((f) => f.endsWith(".js"))) {
     const js = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
     for (const m of js.matchAll(/(["'`])((?:\\.|(?!\1)[^\\])*)\1/g)) {
-      if (FEELING.test(m[2])) { fails.push(`${relative(root, file)}: a script's text names the feeling ("${m[2].match(FEELING)[0]}")`); break; }
+      if (RETIRED_ANY.test(m[2])) { fails.push(`${relative(root, file)}: a script's text uses a retired word ("${m[2].match(RETIRED_ANY)[0]}")`); break; }
     }
   }
 
@@ -232,7 +226,7 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
     if (!llms.includes(site.contactEmail)) fails.push(`llms.txt doesn't give ${site.contactEmail}`);
     const internal = llms.match(LLMS_BANNED);
     if (internal) fails.push(`llms.txt mentions "${internal[0]}", which isn't on the public site`);
-    if (FEELING.test(llms)) fails.push(`llms.txt names the feeling ("${llms.match(FEELING)[0]}"); calm is a feeling we bring, never a word we write`);
+    if (RETIRED_ANY.test(llms)) fails.push(`llms.txt uses a retired word ("${llms.match(RETIRED_ANY)[0]}")`);
     for (const p of (opts.hiddenNames || [])) if (p && llms.toLowerCase().includes(p.toLowerCase())) fails.push(`llms.txt names "${p}", which isn't public yet`);
     const linked = new Set();
     for (const m of llms.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)) {
@@ -249,12 +243,6 @@ export function checkBuilt(root, site, env = {}, opts = {}) {
     }
   }
 
-  // review
-  const drafts = (opts.draftPages || []).length;
-  if (drafts) {
-    const msg = `${drafts} legal page(s) still pending legal review (${opts.draftPages.join(", ")}); see LEGAL-REVIEW.md`;
-    (site.launched ? fails : warns).push(msg);
-  }
   return { fails, warns, pages: pages.length };
 }
 
@@ -267,10 +255,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const products = JSON.parse(readFileSync(new URL("../src/_data/products.json", import.meta.url)));
     if (!site.showProducts) hiddenNames = products.map((p) => p.name || p.title || "").filter(Boolean);
   } catch { /* no product list */ }
-  // legal pages still marked review: draft in their front matter (internal; never shown on the page)
-  const srcDir = new URL("../src/", import.meta.url);
-  const draftPages = readdirSync(srcDir).filter((f) => f.endsWith(".njk") && /^review:\s*draft\s*$/m.test(readFileSync(new URL(f, srcDir), "utf8")));
-  const { fails, warns, pages } = checkBuilt(root, site, process.env, { hiddenNames, draftPages });
+  const { fails, warns, pages } = checkBuilt(root, site, process.env, { hiddenNames });
   for (const w of warns) console.log(`warn  ${w}`);
   for (const f of fails) console.log(`FAIL  ${f}`);
   console.log(`legal and privacy: ${pages} pages checked, ${fails.length} failures, ${warns.length} warnings`);

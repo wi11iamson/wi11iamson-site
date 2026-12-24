@@ -46,7 +46,7 @@ export default function (eleventyConfig) {
 
   // A front-matter date as "December 21, 2026" (longDate) or "2026-12-21" (isoDate), for the legal pages'
   // "Last updated" line. YAML reads an unquoted 2026-12-21 as a Date, so both kinds are handled; anything
-  // else fails the build rather than printing "undefined" (Jordan caught that on the live pages, Dec 21).
+  // else fails the build rather than printing "undefined".
   const ymd = (v) => {
     if (v instanceof Date && !isNaN(v)) return [v.getUTCFullYear(), v.getUTCMonth() + 1, v.getUTCDate()];
     const m = String(v ?? "").match(/^(\d{4})-(\d{2})-(\d{2})$/);

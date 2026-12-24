@@ -128,7 +128,7 @@ test("unknown paths and methods are refused", async () => {
   assert.equal((await call(handler, { method: "GET", path: "/healthz" })).body, "ok");
 });
 
-// review findings: each of these crashed the process or turned away a real visitor
+// each of these crashed the process or turned away a real visitor
 test("a field that isn't text can't crash it", async () => {
   const { handler, sent } = setup();
   const r = await call(handler, { body: JSON.stringify({ ...good, name: { toString: 1 }, _gotcha: ["x"] }) });

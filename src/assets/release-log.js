@@ -1,5 +1,4 @@
 /* wi11iamson release log: filters a server-rendered list of releases.
-   Copy of the wi11iamson monorepo's tools/monorepo/release-log/release-log.js; change both together.
    Markup it expects (any page can render it):
      <form data-rl-controls> with
        buttons [data-rl-product="id"] (and one with data-rl-product="all"),

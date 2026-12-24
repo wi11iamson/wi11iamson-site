@@ -26,7 +26,7 @@ else {
   }
 }
 
-// Public products' notes, copied from the wi11iamson monorepo when a product goes public.
+// Public products' notes, copied here when a product goes public.
 const dir = new URL("releases/", root);
 if (existsSync(dir)) for (const f of readdirSync(dir).filter((f) => f.endsWith(".md") && f !== "README.md")) {
   for (const e of validate(parse(readFileSync(new URL(f, dir), "utf8")), null)) fails.push(`releases/${f}: ${e}`);

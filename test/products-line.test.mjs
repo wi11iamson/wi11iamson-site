@@ -2,61 +2,61 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { TEASER, checkProductsTeaser } from "../scripts/products-teaser.mjs";
+import { LINE, checkProductsLine } from "../scripts/products-line.mjs";
 
 const menu = (line, extra = "") =>
-  `<header><nav><details class="w11-menu">\n <summary>Products</summary>\n <div class="w11-menu-panel">\n  <p class="w11-label">Coming to beta soon</p>\n  <p class="w11-menu-teaser">${line}</p>${extra}\n  <a class="w11-arrow" href="/contact/">Hear when they open</a>\n </div>\n</details></nav></header><main><h1>Hi</h1></main>`;
-const llms = `# wi11iamson\n\nThree forms of work. ${TEASER}\n`;
+  `<header><nav><details class="w11-menu">\n <summary>Products</summary>\n <div class="w11-menu-panel">\n  <p class="w11-label">Coming to beta soon</p>\n  <p class="w11-menu-line">${line}</p>${extra}\n  <a class="w11-arrow" href="/contact/">Hear when they open</a>\n </div>\n</details></nav></header><main><h1>Hi</h1></main>`;
+const llms = `# wi11iamson\n\nThree forms of work. ${LINE}\n`;
 
-test("passes with Jordan's line on every page and once in llms.txt", () => {
-  assert.deepEqual(checkProductsTeaser([["index.html", menu(TEASER)], ["about/index.html", menu(TEASER)]], llms), []);
+test("passes with the pinned line on every page and once in llms.txt", () => {
+  assert.deepEqual(checkProductsLine([["index.html", menu(LINE)], ["about/index.html", menu(LINE)]], llms), []);
 });
 test("fails when the old line comes back", () => {
-  const f = checkProductsTeaser([["index.html", menu("Small tools for everyday work are on the way, each with its own name.")]], llms);
+  const f = checkProductsLine([["index.html", menu("Small tools for everyday work are on the way, each with its own name.")]], llms);
   assert.ok(f.some((x) => /still says the old line/.test(x)) && f.some((x) => /Products menu says/.test(x)), f.join("\n"));
 });
 test("fails when the line is reworded", () => {
-  const f = checkProductsTeaser([["index.html", menu("Practical tools for everyday work are coming.")]], llms);
+  const f = checkProductsLine([["index.html", menu("Practical tools for everyday work are coming.")]], llms);
   assert.ok(f.some((x) => /Products menu says/.test(x)), f.join("\n"));
 });
 test("fails when one page's menu drifts even if another is right", () => {
-  const f = checkProductsTeaser([["index.html", menu(TEASER)], ["contact/index.html", menu("Tools are on the way.")]], llms);
+  const f = checkProductsLine([["index.html", menu(LINE)], ["contact/index.html", menu("Tools are on the way.")]], llms);
   assert.ok(f.some((x) => x.startsWith("contact/index.html")), f.join("\n"));
 });
 test("fails when the menu shows the line twice", () => {
-  const f = checkProductsTeaser([["index.html", menu(TEASER, `\n  <p class="w11-menu-teaser">${TEASER}</p>`)]], llms);
+  const f = checkProductsLine([["index.html", menu(LINE, `\n  <p class="w11-menu-line">${LINE}</p>`)]], llms);
   assert.ok(f.some((x) => /2 statement lines/.test(x)), f.join("\n"));
 });
 test("fails when the menu has lost its statement line", () => {
-  const f = checkProductsTeaser([["index.html", menu(TEASER).replace(/<p class="w11-menu-teaser">[^<]*<\/p>/, "")]], llms);
+  const f = checkProductsLine([["index.html", menu(LINE).replace(/<p class="w11-menu-line">[^<]*<\/p>/, "")]], llms);
   assert.ok(f.some((x) => /0 statement lines/.test(x)), f.join("\n"));
 });
 test("finds the menu when it carries more classes", () => {
-  const f = checkProductsTeaser([["index.html", menu("Tools are on the way.").replace('class="w11-menu"', 'class="w11-menu is-open"')]], llms);
+  const f = checkProductsLine([["index.html", menu("Tools are on the way.").replace('class="w11-menu"', 'class="w11-menu is-open"')]], llms);
   assert.ok(f.some((x) => /Products menu says/.test(x)), f.join("\n"));
 });
 test("doesn't flag a page that quotes the old line outside the menu", () => {
-  const page = menu(TEASER) + "<p>Earlier the menu said: Small tools for everyday work are on the way, each with its own name.</p>";
-  assert.deepEqual(checkProductsTeaser([["releases/index.html", page]], llms), []);
+  const page = menu(LINE) + "<p>Earlier the menu said: Small tools for everyday work are on the way, each with its own name.</p>";
+  assert.deepEqual(checkProductsLine([["releases/index.html", page]], llms), []);
 });
 test("fails when no page has the Products menu", () => {
-  const f = checkProductsTeaser([["index.html", "<main><h1>Hi</h1></main>"]], llms);
+  const f = checkProductsLine([["index.html", "<main><h1>Hi</h1></main>"]], llms);
   assert.ok(f.some((x) => /no page has the Products menu/.test(x)), f.join("\n"));
 });
 test("fails when llms.txt doesn't carry the line, or carries the old one", () => {
-  const f = checkProductsTeaser([["index.html", menu(TEASER)]], "# wi11iamson\n\nSmall tools for everyday work are on the way.\n");
+  const f = checkProductsLine([["index.html", menu(LINE)]], "# wi11iamson\n\nSmall tools for everyday work are on the way.\n");
   assert.ok(f.some((x) => /0 times/.test(x)) && f.some((x) => /llms\.txt still says/.test(x)), f.join("\n"));
 });
 test("the source header and llms.txt template hold the pinned wording", () => {
   const header = readFileSync(new URL("../src/_includes/partials/header.njk", import.meta.url), "utf8");
-  assert.ok(header.includes(`<p class="w11-menu-teaser">${TEASER}</p>`), "line not in the header partial");
+  assert.ok(header.includes(`<p class="w11-menu-line">${LINE}</p>`), "line not in the header partial");
   const llmsSrc = readFileSync(new URL("../src/llms.njk", import.meta.url), "utf8");
-  assert.equal(llmsSrc.split(TEASER).length - 1, 1, "line not once in src/llms.njk");
+  assert.equal(llmsSrc.split(LINE).length - 1, 1, "line not once in src/llms.njk");
 });
 
-// The dot beside the menu's "Coming to beta soon" label stays off (Jordan, Dec 22).
-import { NO_LABEL_DOT, checkMenuLabelDot } from "../scripts/products-teaser.mjs";
-const home = `<link rel="stylesheet" href="/assets/kit/tokens.css">\n<link rel="stylesheet" href="/assets/kit/wi11iamson.css">\n<link rel="stylesheet" href="/assets/site.css">\n` + menu(TEASER);
+// The dot beside the menu's "Coming to beta soon" label stays off.
+import { NO_LABEL_DOT, checkMenuLabelDot } from "../scripts/products-line.mjs";
+const home = `<link rel="stylesheet" href="/assets/kit/tokens.css">\n<link rel="stylesheet" href="/assets/kit/wi11iamson.css">\n<link rel="stylesheet" href="/assets/site.css">\n` + menu(LINE);
 
 test("passes when site.css turns off the menu label's dot and loads after the kit", () => {
   assert.deepEqual(checkMenuLabelDot(`.x{a:b}\n${NO_LABEL_DOT}\n`, home), []);

@@ -9,7 +9,7 @@ const page = (h1, lead, desc = full) =>
   `<html lang="en"><head><meta name="description" content="${desc}"><meta property="og:description" content="${desc}"></head><body><h1 id="hero-title" class="w11-display">${h1}</h1>\n   <p class="w11-lead-xl">${lead}</p></body></html>`;
 const llms = `# wi11iamson\n\n- [Home](https://wi11iamson.ai/): ${full}\n`;
 
-test("passes with Jordan's headline and subheadline", () => {
+test("passes with the pinned headline and subheadline", () => {
   assert.deepEqual(checkHero(page(HERO.headline, HERO.subheadline), llms), []);
 });
 test("accepts the dash written as an HTML entity", () => {

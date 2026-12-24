@@ -365,7 +365,7 @@
 .w11-arrow::after{content:"\2192";transition:transform .2s var(--motion-ease)}
 .w11-arrow:hover::after{transform:translateX(4px)}
 
-/* header menu with a teaser panel; works without JavaScript */
+/* header menu with a panel; works without JavaScript */
 .w11-menu{position:relative}
 .w11-menu summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--semantic-text-muted);padding:var(--space-2) 0;min-height:44px}
 .w11-menu summary::-webkit-details-marker{display:none}

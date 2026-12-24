@@ -316,12 +316,12 @@ html:not(.w11-js) .w11-finder-controls:not(.is-ready){display:none}
 .w11 .w11-legal ul{padding-left:1.2em}
 
 /* ---------- Products menu (partials/header.njk) ---------- */
-/* Jordan, Dec 22: no dot beside "Coming to beta soon"; the Building, Beta, Open steps under it carry the dots.
-   Kept here, not in the kit copy, so a kit sync can't bring it back. scripts/products-teaser.mjs checks it. */
+/* No dot beside "Coming to beta soon"; the Building, Beta, Open steps under it carry the dots.
+   Kept here, not in the kit copy, so a kit sync can't bring it back. scripts/products-line.mjs checks it. */
 .w11 .w11-menu-panel .w11-label::before{content:none}
 
-/* Products menu waitlist (lib/waitlist.js, scripts/waitlist.mjs): one email button under the teaser line, which
-   carries the invitation (Jordan, Dec 22). The kit's glyph spans the four rows: label, teaser, steps, button. */
+/* Products menu waitlist (lib/waitlist.js, scripts/waitlist.mjs): one email button under the line that
+   carries the invitation. The kit's glyph spans the four rows: label, line, steps, button. */
 .w11 .w11-menu-panel a.w11-waitlist{color:var(--semantic-text-on-blue);justify-self:start}
 /* The next step's dot (Beta) slowly blinks on and off while the menu is open, like a light on a control panel
    about to come on. Motion only for people who haven't asked for less. */

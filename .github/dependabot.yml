@@ -1,7 +1,6 @@
-# Dependabot version updates for the public site (Dec 23). Security updates are a repo setting and run on their own.
+# Dependabot version updates for the public site. Security updates are a repo setting and run on their own.
 # One grouped PR per ecosystem a week, so updates arrive as a small batch, never a stream.
-# Every Dependabot PR waits on Jordan's merge, because merging main publishes the site.
-# The plan for handling alerts and these PRs: tools/monorepo/SECURITY.md in the wi11iamson monorepo.
+# Every Dependabot PR waits on the owner's merge, because merging main publishes the site.
 version: 2
 updates:
   - package-ecosystem: "npm"
