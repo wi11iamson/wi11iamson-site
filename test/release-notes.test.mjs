@@ -4,9 +4,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parse, validate, jargon, compareVersions, toProduct, missingVersions } from "../lib/release-notes.js";
 
-const GOOD = `# Parcel reports release notes
+const GOOD = `# Garden notes release notes
 
-What changed in Parcel reports.
+What changed in Garden notes.
 <!-- internal note: not shown -->
 
 ## Unreleased
@@ -18,7 +18,7 @@ What changed in Parcel reports.
 A calmer report.
 
 ### New
-- Shows the parcel's
+- Shows the garden's
   development rights.
 
 ### Fixed
@@ -33,9 +33,9 @@ const TODAY = new Date("2026-12-21T12:00:00Z");
 test("reads title, versions, sections and wrapped bullets", () => {
   const n = parse(GOOD);
   assert.deepEqual(n.problems, []);
-  assert.equal(n.title, "Parcel reports");
+  assert.equal(n.title, "Garden notes");
   assert.deepEqual(n.releases.map((r) => r.version), ["1.1.0", "1.0.0"]);
-  assert.deepEqual(n.releases[0].sections.New, ["Shows the parcel's development rights."]);
+  assert.deepEqual(n.releases[0].sections.New, ["Shows the garden's development rights."]);
   assert.deepEqual(n.unreleased.Improved, ["Faster first page."]);
 });
 
@@ -91,15 +91,15 @@ test("old Mac line endings read the same", () => {
   assert.deepEqual(validate(parse(GOOD.replace(/\n/g, "\r")), "1.1.0", TODAY), []);
 });
 
-test("same results as the monorepo reader on a broken file", () => {
+test("reports every problem in a broken file", () => {
   const n = parse("# notes\n## 1.0 - yesterday\n### Added\n- x\n");
   assert.ok(n.problems.join(" ").includes("title must read"));
   assert.ok(n.problems.join(" ").includes("version heading"));
 });
 
 test("toProduct shapes page data", () => {
-  const p = toProduct("parcel", parse(GOOD));
-  assert.equal(p.name, "Parcel reports");
+  const p = toProduct("garden", parse(GOOD));
+  assert.equal(p.name, "Garden notes");
   assert.deepEqual(p.releases[0].kinds, ["New", "Fixed"]);
   assert.equal(p.releases[0].summary, "A calmer report.");
 });

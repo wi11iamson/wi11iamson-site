@@ -44,14 +44,14 @@ npm run preview    # writes _preview/, a copy with relative links for private pr
 | --- | --- |
 | `launched` | `false` keeps search engines out with a noindex tag on every page. Set `true` at launch. |
 | `showProducts` | `false` describes products in general terms. `true` lists the products in `src/_data/products.json`, each in its own name with "a wi11iamson product". |
-| `releaseLogLive` | `false` leaves the release log page (`src/releases.njk`) unbuilt. `true` publishes it at /releases/. Jordan's yes. |
+| `releaseLogLive` | `false` leaves the release log page (`src/releases.njk`) unbuilt. `true` publishes it at /releases/. |
 | `contactEmail`, `contactEmailConfirmed` | The address on the contact page. `npm run check`, and so the deploy, fails until it is confirmed. |
 
 ## Brand rules the site follows
 
 - Always lowercase `wi11iamson`, set in the mono wordmark with the two ones in wi11 blue.
 - wi11 blue and its own shades only, light only, IBM Plex Sans and Mono.
-- No prices on the public site. No customer names, results or quotes until there are real ones.
+- No prices on the public site. No customer names, results or quotes.
 - Colors, sizes and fonts come from the kit's tokens; `src/assets/site.css` adds page layout only.
 
 ## Hosting

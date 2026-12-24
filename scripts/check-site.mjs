@@ -1,12 +1,12 @@
 // Checks the built site: every internal link, image and stylesheet resolves, every #anchor exists,
 // and each page has a language, a title, a description and exactly one h1; the home hero is
-// Jordan's pinned wording (scripts/hero-copy.mjs), and so is the Products menu line
-// (scripts/products-teaser.mjs), and the menu has one waitlist email button (scripts/waitlist.mjs).
+// pinned wording (scripts/hero-copy.mjs), and so is the Products menu line
+// (scripts/products-line.mjs), and the menu has one waitlist email button (scripts/waitlist.mjs).
 // Usage: node scripts/check-site.mjs _site   (exit 1 on any failure)
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, dirname, resolve, relative } from "node:path";
 import { checkHero } from "./hero-copy.mjs";
-import { checkProductsTeaser, checkMenuLabelDot } from "./products-teaser.mjs";
+import { checkProductsLine, checkMenuLabelDot } from "./products-line.mjs";
 import { checkWaitlist } from "./waitlist.mjs";
 
 const root = resolve(process.argv[2] || "_site");
@@ -52,13 +52,13 @@ for (const page of pages) {
 const homeFile = join(root, "index.html"), llmsFile = join(root, "llms.txt");
 if (existsSync(homeFile)) fails.push(...checkHero(readFileSync(homeFile, "utf8"), existsSync(llmsFile) ? readFileSync(llmsFile, "utf8") : undefined));
 else fails.push("no home page (index.html)");
-fails.push(...checkProductsTeaser(pages.map((p) => [relative(root, p), readFileSync(p, "utf8")]), existsSync(llmsFile) ? readFileSync(llmsFile, "utf8") : undefined));
+fails.push(...checkProductsLine(pages.map((p) => [relative(root, p), readFileSync(p, "utf8")]), existsSync(llmsFile) ? readFileSync(llmsFile, "utf8") : undefined));
 { const css = join(root, "assets", "site.css"); fails.push(...checkMenuLabelDot(existsSync(css) ? readFileSync(css, "utf8") : "", existsSync(homeFile) ? readFileSync(homeFile, "utf8") : undefined)); }
 
 const site = JSON.parse(readFileSync(new URL("../src/_data/site.json", import.meta.url)));
 fails.push(...checkWaitlist(pages.map((p) => [relative(root, p), readFileSync(p, "utf8")]), { email: site.contactEmail, product: site.waitlistProduct, llms: existsSync(llmsFile) ? readFileSync(llmsFile, "utf8") : undefined }));
 if (!site.contactEmailConfirmed) fails.push(`contact email ${site.contactEmail} isn't confirmed yet (src/_data/site.json): confirm it before deploying`);
-if (!site.releaseLogLive && existsSync(join(root, "releases"))) fails.push("the release log page was built, but releaseLogLive is false (src/_data/site.json): it goes live only on Jordan's yes");
+if (!site.releaseLogLive && existsSync(join(root, "releases"))) fails.push("the release log page was built, but releaseLogLive is false (src/_data/site.json): turn that on first");
 if (!site.launched) warns.push("site.launched is false: every page carries a noindex tag");
 
 for (const w of warns) console.log(`warn  ${w}`);

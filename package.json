@@ -8,6 +8,7 @@
     "start": "eleventy --serve",
     "build": "eleventy",
     "check": "node scripts/check-release-notes.mjs && node scripts/check-site.mjs _site && node scripts/check-legal.mjs _site",
+    "check:private": "node scripts/check-private-notes.mjs",
     "check:releases": "node scripts/check-release-notes.mjs",
     "test": "node --test test/*.test.mjs services/contact/test/*.test.mjs",
     "preview": "node scripts/make-preview.mjs _site _preview",

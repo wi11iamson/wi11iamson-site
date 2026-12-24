@@ -1,4 +1,4 @@
-# Checks every pull request before Jordan merges it: unit tests, the release notes, the build and the site checks.
+# Checks every pull request before it merges: unit tests, the release notes, the build and the site checks.
 # Deploying stays in deploy.yml, on push to main.
 name: ci
 on:
@@ -66,8 +66,8 @@ jobs:
             echo "The built site differs from main:"; head -40 "$RUNNER_TEMP/site.diff"
           fi
 
-  # Jordan, Dec 22: "i like seeing it, not just looking at the PR". The description's Preview section gives the
-  # private preview link and a run-on-his-Mac command (scripts/check-pr-preview.mjs). The body goes in by env.
+  # Every visible change comes with a way to see it running. The description's Preview section gives the
+  # private preview link and a command that runs it on a Mac (scripts/check-pr-preview.mjs). The body goes in by env.
   # This job installs no packages: the script uses only Node itself.
   preview:
     needs: [check, compare]
@@ -84,6 +84,7 @@ jobs:
       - name: preview in the PR description
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BRANCH: ${{ github.head_ref }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           SAME_BUILD: ${{ needs.compare.outputs.same }}

@@ -1,6 +1,6 @@
-// The home page hero, in Jordan's words (Dec 22, 2026). Pinned so a later change can't quietly
-// bring back the old question ("Where should your business start with AI?") or reword his lines.
-// Changing these needs his say-so: update this file, the page and the release notes together.
+// The home page hero, word for word. Pinned so a later change can't quietly
+// bring back the old question ("Where should your business start with AI?") or reword it.
+// To change it, update this file, the page and the release notes together.
 export const HERO = {
   headline: "Practical AI for real work.",
   subheadline: "Get the most out of your AI solutions and tools—starting small, with your people in charge.",

@@ -1,6 +1,6 @@
 # Contact receiver
 
-**On hold (Dec 21).** Jordan: "leave it as the email option, and we'll address this when we get hosting setup." No host is chosen yet (Azure, Google Cloud, Cloudflare and Namecheap hosting were weighed). The steps below are written for Azure; on another host only the mail sender (`acsSend`) and these steps change. Until `contactEndpoint` is set, the site shows the email link only.
+**Not running.** Until `contactEndpoint` is set, the site shows the email link only. The steps below are written for Azure; on another host only the mail sender (`acsSend`) and these steps change.
 
 Receives the contact form on wi11iamson.ai and emails each note to hello@wi11iamson.ai, with a reply-to the visitor. It keeps nothing: no database, no files, and no form contents in its logs. No form service and no dependencies.
 
@@ -23,11 +23,11 @@ Receives the contact form on wi11iamson.ai and emails each note to hello@wi11iam
 
 Mail goes through Azure Communication Services Email, signed in with the container app's managed identity, so there is no key to store.
 
-## Deploying (Jordan's steps, in his Azure)
+## Deploying
 1. A resource group of its own, e.g. `rg-wi11iamson-forms`.
-2. Azure Communication Services with an Email Communication Service; add the domain (a subdomain such as `mail.wi11iamson.ai` keeps it apart from hello@'s own mail) and add the DNS records it gives at Namecheap; connect the domain to the Communication Services resource.
+2. Azure Communication Services with an Email Communication Service; add the domain (a subdomain such as `mail.wi11iamson.ai` keeps it apart from hello@'s own mail) and add the DNS records it gives at the domain registrar; connect the domain to the Communication Services resource.
 3. A Container App from this folder (`az containerapp up --source .`), ingress external, port 8080, scale 0 to 1, with a system-assigned managed identity given a role on the Communication Services resource that allows sending email (check Azure's docs for the narrowest one).
-4. A custom domain `forms.wi11iamson.ai` on the container app (a CNAME and TXT record at Namecheap, free managed certificate).
+4. A custom domain `forms.wi11iamson.ai` on the container app (a CNAME and TXT record at the domain registrar, free managed certificate).
 5. Set `contactEndpoint` in the site's `src/_data/site.json` to `https://forms.wi11iamson.ai/contact`, then merge. Until then the site shows the email link only.
 
-Cost: not checked yet. The container app can scale to zero and email is billed per message; check Azure's pricing pages before you set it up.
+Cost: the container app can scale to zero and email is billed per message; check Azure's pricing pages before you set it up.
