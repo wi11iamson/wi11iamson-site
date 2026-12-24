@@ -19,7 +19,10 @@ export function checkProductsLink(pages) {
   return fails;
 }
 
-const text = (s) => s.replace(/<[^>]+>/g, "").replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&#x27;|&rsquo;/g, "'").replace(/\s+/g, " ").trim();
+// A page's words as a person reads them. It only reads: nothing here goes back into a page.
+const CODES = { "&nbsp;": " ", "&#160;": " ", "&amp;": "&", "&#39;": "'", "&#x27;": "'", "&rsquo;": "'" };
+const text = (s) => s.split("<").map((part, i) => (i && part.includes(">") ? part.slice(part.indexOf(">") + 1) : part)).join("")
+  .replace(/&(?:nbsp|amp|rsquo|#160|#39|#x27);/g, (code) => CODES[code]).replace(/\s+/g, " ").trim();
 
 // pages: [[name, html], ...] for every built page; llms: the built llms.txt. Returns a list of failures.
 // Every page with the beta section must show the line in it exactly once.
@@ -70,7 +73,7 @@ export const MOST_WORDS = 215;
 export function checkPlainPage(page) {
   const fails = [], main = (page || "").match(/<main[^>]*>([\s\S]*?)<\/main>/);
   if (!main) return ["the product page has no main part"];
-  const words = text(main[1].replace(/<svg[\s\S]*?<\/svg>/g, " ").replace(/<\/(p|h\d|li|a)>/g, " "));
+  const words = text(main[1].split("</").join(" </"));
   const n = words.split(" ").length;
   if (n > MOST_WORDS) fails.push(`the product page has ${n} words, over ${MOST_WORDS}; keep it short`);
   const pushy = words.match(PUSHY), price = words.match(/\$\s?\d[\d,.]*/);
