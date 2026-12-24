@@ -32,6 +32,7 @@ npm run preview    # writes _preview/, a copy with relative links for private pr
 | Page | Source | What it holds |
 | --- | --- | --- |
 | Home | `src/index.njk` | Find your start: the headline, a role and tool finder on the dot field (`src/assets/finder.js`, frames in `src/_data/finder.json`), why start now, how a first task goes, the two ways to start and the closing blue band |
+| Products | `src/products/index.njk` | One example of the same AI with and without our help, then the beta section with the waitlist |
 | Advisory | `src/advisory.njk` | advisory by wi11iamson |
 | Workshops | `src/workshops.njk` | workshops w/ wi11iamson |
 | About | `src/about.njk` | What it is, the name, how the work gets done, and the three commitments every engagement starts from (the old Trust page) |

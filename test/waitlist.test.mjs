@@ -1,16 +1,17 @@
-// The Products menu waitlist: one email button with the right address and subject, nothing pushy, and
+// The product page waitlist: one email button with the right address and subject, nothing pushy, and
 // the helper that builds the link. Each case is a way it could go wrong.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { waitlistHref, LABEL } from "../lib/waitlist.js";
-import { LINE } from "../scripts/products-line.mjs";
-import { checkWaitlist, parseMailto, PUSHY } from "../scripts/waitlist.mjs";
+import { LINE } from "../scripts/products-page.mjs";
+import { checkWaitlist, parseMailto } from "../scripts/waitlist.mjs";
+import { PUSHY } from "../lib/pushy.js";
 
 const EMAIL = "hello@wi11iamson.ai", PRODUCT = "wi11iamson products";
 const href = waitlistHref(EMAIL, PRODUCT).replace(/&/g, "&amp;");
 const button = (h = href, label = LABEL, cls = "w11-btn w11-btn--primary w11-waitlist") => `<a class="${cls}" href="${h}">${label}</a>`;
-const menu = (inner) => `<header><nav><details class="w11-menu">\n <summary>Products</summary>\n <div class="w11-menu-panel">\n  <p class="w11-label">Coming to beta soon</p>\n  <p class="w11-menu-line">${LINE}</p>\n  ${inner}\n </div>\n</details></nav></header><main><h1>Hi</h1></main>`;
+const menu = (inner) => `<main><section class="w11-statement" id="beta">\n <h2>Coming to beta soon.</h2>\n <p class="w11-statement-body">${LINE}</p>\n ${inner}\n</section></main>`;
 const llms = `# wi11iamson\n\nTo join the waitlist for wi11iamson's products and be first to try them, email ${EMAIL} with the subject "Waitlist: ${PRODUCT}".\n`;
 const opts = { email: EMAIL, product: PRODUCT, llms };
 const has = (f, re) => assert.ok(f.some((x) => re.test(x)), f.join("\n") || "no failures");
@@ -65,17 +66,17 @@ test("fails when llms.txt leaves out the waitlist, or gives the wrong subject", 
   has(checkWaitlist([["index.html", menu(button())]], { ...opts, llms: "# wi11iamson\n" }), /doesn't say how to join/);
   has(checkWaitlist([["index.html", menu(button())]], { ...opts, llms: llms.replace(PRODUCT, "products") }), /doesn't give the subject/);
 });
-test("the source header uses the data, not a hand-written link", () => {
-  const header = readFileSync(new URL("../src/_includes/partials/header.njk", import.meta.url), "utf8");
-  assert.ok(header.includes('href="{{ waitlist.href }}"') && header.includes("{{ waitlist.label }}"), "header doesn't use waitlist data");
-  assert.ok(!/Hear when they open/.test(header), "old contact-page link is back");
+test("the source page uses the data, not a hand-written link", () => {
+  const page = readFileSync(new URL("../src/products/index.njk", import.meta.url), "utf8");
+  assert.ok(page.includes('href="{{ waitlist.href }}"') && page.includes("{{ waitlist.label }}"), "the page doesn't use waitlist data");
+  assert.ok(!/Hear when they open/.test(page), "old contact-page link is back");
 });
 test("the privacy notice covers waitlist emails", () => {
   const privacy = readFileSync(new URL("../src/privacy.njk", import.meta.url), "utf8");
   assert.match(privacy, /id="waitlist"/);
   assert.match(privacy, /exception is a waitlist you ask to join/);
 });
-test("the data file gives the header a real subject", async () => {
+test("the data file gives the page a real subject", async () => {
   const { default: data } = await import("../src/_data/waitlist.js");
   const d = data();
   assert.equal(d.subject, "Waitlist: wi11iamson products");
@@ -97,8 +98,8 @@ test("pushy wording with a curly apostrophe, and the other scarcity forms, still
 test("the 'Opens an email to ...' line under the button stays gone", () => {
   has(checkWaitlist([["index.html", menu(button() + `<p class="w11-menu-alt">Opens an email to ${EMAIL}</p>`)]], opts), /the button stands alone/);
   has(checkWaitlist([["index.html", menu(button() + `<p>Opens an email to ${EMAIL}</p>`)]], opts), /the button stands alone/);
-  const header = readFileSync(new URL("../src/_includes/partials/header.njk", import.meta.url), "utf8");
-  assert.ok(!/w11-menu-alt|Opens an email/i.test(header), "the line is back in the header partial");
+  const page = readFileSync(new URL("../src/products/index.njk", import.meta.url), "utf8");
+  assert.ok(!/w11-menu-alt|Opens an email/i.test(page), "the line is back on the page");
 });
 test("llms.txt's waitlist check reads the joining line, not the first mention", () => {
   const two = `# wi11iamson\n\nAbout the waitlist: soon.\n` + llms.split("\n").slice(2).join("\n");
@@ -106,6 +107,6 @@ test("llms.txt's waitlist check reads the joining line, not the first mention", 
 });
 test("the invitation is part of the products line, not a second line under it", () => {
   has(checkWaitlist([["index.html", menu(`<p class="w11-menu-nudge">Be first to try them with your team.</p>` + button())]], opts), /one line/);
-  const header = readFileSync(new URL("../src/_includes/partials/header.njk", import.meta.url), "utf8");
-  assert.ok(!/w11-menu-nudge/.test(header), "a separate nudge line is back in the header");
+  const page = readFileSync(new URL("../src/products/index.njk", import.meta.url), "utf8");
+  assert.ok(!/w11-menu-nudge/.test(page), "a separate nudge line is back on the page");
 });

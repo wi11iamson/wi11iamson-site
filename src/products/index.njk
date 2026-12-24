@@ -1,0 +1,47 @@
+---
+layout: layouts/base.njk
+title: Products
+description: You already have the AI. Now give it the busywork. We're building ready-made help for Claude, Copilot and Gemini. Coming to beta soon.
+permalink: /products/
+headLabel: Products
+headTitle: You already have the AI. Now give it the busywork.
+headLead: We're building ready-made help for Claude, Copilot and Gemini, so anyone in the office can answer a customer or chase an invoice. Nothing goes out until you say so.
+headActions: '<a class="w11-btn w11-btn--primary" href="#see">See what we mean</a>'
+---
+{% include "partials/page-head.njk" %}
+
+<section class="w11-space w11-rule" id="see" aria-labelledby="see-title">
+ <div class="w11-wrap-wide">
+  <div class="w11-split-xl w11-head-row w11-reveal">
+   <div><p class="w11-label">An example</p><h2 id="see-title" class="w11-h2xl">Same AI. A reply you can&nbsp;send.</h2></div>
+   <p class="w11-lead-xl">A company repairs walk-in coolers for businesses. Overnight, someone writes: <q>My fridge at home quit. Can you come look?</q> You ask your AI what to do.</p>
+  </div>
+  {#- Real answers. Keep both as written. #}
+  <div class="w11-grid prod-two w11-reveal">
+   <article class="w11-card">
+    <h3>Your AI on its own</h3>
+    <p class="prod-to">What it tells you:</p>
+    <p>If you don't work on home fridges, tell him so right away and point him to an appliance repair shop. I don't know if you do, so that's your call.</p>
+   </article>
+   <article class="w11-card w11-card--tint">
+    <h3>Your AI with our help</h3>
+    <p class="prod-to">The reply it drafts:</p>
+    <p>I'm sorry your fridge quit. We only work on coolers and freezers for businesses, so we can't help with one at home. I hope you get it sorted out soon.</p>
+   </article>
+  </div>
+  <p class="w11-small w11-muted">Real answers from the same AI, for a made-up company.</p>
+  <p class="w11-lead prod-setup w11-reveal"><strong>Who sets it up?</strong> We do. We'll add the basics about your business, then show you how to turn it on.</p>
+ </div>
+</section>
+
+<section class="w11-statement w11-closing-band" id="beta" aria-labelledby="beta-title">
+ <div class="w11-wrap-wide w11-grid-12 w11-reveal">
+  <div class="w11-statement-text prod-beta">
+   <h2 id="beta-title" class="w11-closing-band-title">Coming to beta&nbsp;soon.</h2>
+   <p class="w11-statement-body">Practical tools for everyday work are on the way. Be first to try them with your team.</p>
+   <ol class="w11-status" aria-label="Where the products are"><li class="on" aria-current="step">Building</li><li>Beta</li><li>Open</li></ol>
+   <a class="w11-btn w11-closing-band-btn w11-waitlist" href="{{ waitlist.href }}">{{ waitlist.label }}</a>
+  </div>
+  <div class="w11-band-art">{% dotBand 7, 9 %}</div>
+ </div>
+</section>

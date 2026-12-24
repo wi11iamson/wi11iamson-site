@@ -9,7 +9,7 @@ import { execFileSync } from "node:child_process";
 import { checkBuilt } from "../scripts/check-legal.mjs";
 
 const site = { url: "https://wi11iamson.ai", contactEmail: "hello@wi11iamson.ai", launched: false, contactEndpointHosts: ["forms.wi11iamson.ai"], contactFormHost: "Example Cloud" };
-const links = '<a href="/advisory/">A</a><a href="/workshops/">W</a><a href="/about/">Ab</a><a href="/contact/">C</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a>';
+const links = '<a href="/products/">Products</a><a href="/advisory/">A</a><a href="/workshops/">W</a><a href="/about/">Ab</a><a href="/contact/">C</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/accessibility/">Accessibility</a>';
 const footer = `<footer><p>© 2026 <span class="w11-wordmark w11-inline">wi11iamson</span></p><nav aria-label="Footer">${links}</nav></footer>`;
 const goodForm = `<form id="contact-form" action="https://forms.wi11iamson.ai/contact" method="post">
 <label for="n">Name</label><input id="n" name="name" type="text" required>

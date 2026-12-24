@@ -20,7 +20,7 @@ import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const LEGAL = ["/privacy/", "/terms/", "/accessibility/"];
-const SITE_LINKS = ["/advisory/", "/workshops/", "/about/", "/contact/"];
+const SITE_LINKS = ["/products/", "/advisory/", "/workshops/", "/about/", "/contact/"];
 const STORAGE = /\b(document\.cookie|localStorage|sessionStorage|indexedDB|sendBeacon)\b/;
 const RETIRED = /\bscary\b/i;
 // retired in every form, on every page and in llms.txt

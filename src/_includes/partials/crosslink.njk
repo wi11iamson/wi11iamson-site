@@ -1,5 +1,6 @@
-{#- One line pointing to the other way to start. Set crossText, crossHref and crossLink before including. #}
-<aside class="w11-crosslink" aria-label="The other way to start">
+{#- One line pointing to another page. Set crossText, crossHref and crossLink before including,
+    and crossLabel when it points somewhere else.  #}
+<aside class="w11-crosslink" aria-label="{{ crossLabel or 'The other way to start' }}">
  <div class="w11-wrap-wide w11-grid-12">
   <p>{{ crossText }} <a class="w11-arrow" href="{{ crossHref }}">{{ crossLink }}</a></p>
  </div>

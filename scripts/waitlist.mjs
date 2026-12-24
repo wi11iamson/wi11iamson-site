@@ -1,12 +1,13 @@
-// The Products menu's waitlist (lib/waitlist.js). Every page with the menu must have exactly one waitlist button: a
-// mailto to the site's contact address, subject "Waitlist: <product>", nothing else to fill in. And the menu never
-// pushes: no countdowns, no "spots left", no retired words.
+// The product page's waitlist, in its beta section (lib/waitlist.js). Every page with the beta section must have
+// exactly one waitlist button: a mailto to the site's contact address, subject "Waitlist: <product>", nothing
+// else to fill in. And it never pushes: no countdowns, no "spots left" and no retired words.
 import { SUBJECT_PREFIX, LABEL } from "../lib/waitlist.js";
+import { PUSHY } from "../lib/pushy.js";
+import { betaSection } from "./products-page.mjs";
 
 const text = (s) => s.replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&#x27;|&rsquo;|\u2019/g, "'").replace(/\s+/g, " ").trim();
 const decode = (s) => s.replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"');
 // Pressure: countdowns, fake scarcity.
-export const PUSHY = /\b(hurry|countdown|limited (?:time|beta|spots?|seats?|places?|spaces?)|(?:spots?|seats?|places?|spaces?) (?:left|remaining)|only \d+ (?:spots?|seats?|places?|spaces?|left)|first \d+ (?:teams?|people|customers|users|families|companies)|last chance|act now|don'?t miss|before it'?s too late|ends (?:soon|tonight|today)|exclusive access)\b/i;
 const RETIRED = /\b(scary|calm(?:ly|ing|ness|er|est|ed|s)?)\b/i;
 
 // Parse a mailto href into {address, subject, body, keys}; null if it isn't one.
@@ -29,13 +30,13 @@ export function checkWaitlist(pages, { email, product, llms } = {}) {
   const fails = [];
   let menus = 0;
   for (const [name, html] of pages) {
-    const panel = html.match(/<details class="[^"]*\bw11-menu\b[^"]*"[^>]*>[\s\S]*?<div class="[^"]*\bw11-menu-panel\b[^"]*"[^>]*>([\s\S]*?)<\/div>\s*<\/details>/);
+    const panel = betaSection(html);
     if (!panel) continue;
     menus++;
     const body = panel[1];
-    if (/<form\b|<input\b|<script\b/i.test(body)) fails.push(`${name}: the Products menu has a form, field or script; the waitlist is one email link`);
+    if (/<form\b|<input\b|<script\b/i.test(body)) fails.push(`${name}: the beta section has a form, field or script; the waitlist is one email link`);
     const links = [...body.matchAll(/<a\b[^>]*\bhref="(mailto:[^"]*)"[^>]*>([\s\S]*?)<\/a>/g)];
-    if (links.length !== 1) { fails.push(`${name}: the Products menu has ${links.length} email links, expected 1 waitlist button`); }
+    if (links.length !== 1) { fails.push(`${name}: the beta section has ${links.length} email links, expected 1 waitlist button`); }
     else {
       const [, href, label] = links[0];
       const tag = links[0][0];
@@ -52,17 +53,17 @@ export function checkWaitlist(pages, { email, product, llms } = {}) {
         for (const k of mt.keys) if (!["subject", "body"].includes(k)) fails.push(`${name}: the waitlist link adds "${k}"; only a subject and a short body`);
       }
     }
-    // The button stands alone, and the line above it is one line (scripts/products-line.mjs pins it).
+    // The button stands alone, and the line above it is one line (scripts/products-page.mjs pins it).
     if (/\bw11-menu-nudge\b/.test(body)) fails.push(`${name}: a second line sits under the products line; it's one line`);
     if (/\bw11-menu-alt\b|opens an email/i.test(body)) fails.push(`${name}: the "Opens an email to ..." line is back under the waitlist button; the button stands alone`);
-    if (/href="\/contact\/"/.test(body)) fails.push(`${name}: the Products menu still sends people to the contact page; the waitlist button replaces it`);
+    if (/href="\/contact\/"/.test(body)) fails.push(`${name}: the beta section still sends people to the contact page; the waitlist button replaces it`);
     const words = text(body);
     const pushy = words.match(PUSHY);
-    if (pushy) fails.push(`${name}: the Products menu pushes ("${pushy[0]}"); plain words, no pressure`);
+    if (pushy) fails.push(`${name}: the beta section pushes ("${pushy[0]}"); plain words, no pressure`);
     const retired = words.match(RETIRED);
-    if (retired) fails.push(`${name}: the Products menu uses "${retired[0]}"`);
+    if (retired) fails.push(`${name}: the beta section uses "${retired[0]}"`);
   }
-  if (!menus) fails.push("no page has the Products menu");
+  if (!menus) fails.push("no page has the beta section");
   if (llms !== undefined && product) {
     const line = llms.split("\n").find((l) => l.startsWith("To join the waitlist"));
     if (!line) fails.push("llms.txt doesn't say how to join the waitlist");

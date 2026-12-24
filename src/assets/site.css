@@ -35,7 +35,6 @@ html{scroll-padding-top:var(--space-6)}
   border:1px solid var(--color-wi11-blue-500);border-radius:var(--radius-md);padding:0 var(--space-4)}
 .w11 .w11-nav .w11-nav-cta:hover{background:var(--semantic-action-secondary-hover)}
 @media(max-width:560px){
-  .w11-nav > a[href$="/about/"]{display:none}
   /* two rows: the logo with Contact beside it, then the links */
   .w11-header .w11-wrap-wide{position:relative;padding-top:var(--space-2);padding-bottom:var(--space-1);row-gap:0}
   .w11-header .w11-lockup{display:inline-flex;align-items:center;min-height:44px;padding:0;margin-right:96px}
@@ -315,17 +314,20 @@ html:not(.w11-js) .w11-finder-controls:not(.is-ready){display:none}
 .w11 .w11-legal p,.w11 .w11-legal li{line-height:1.65}
 .w11 .w11-legal ul{padding-left:1.2em}
 
-/* ---------- Products menu (partials/header.njk) ---------- */
-/* No dot beside "Coming to beta soon"; the Building, Beta, Open steps under it carry the dots.
-   Kept here, not in the kit copy, so a kit sync can't bring it back. scripts/products-line.mjs checks it. */
-.w11 .w11-menu-panel .w11-label::before{content:none}
-
-/* Products menu waitlist (lib/waitlist.js, scripts/waitlist.mjs): one email button under the line that
-   carries the invitation. The kit's glyph spans the four rows: label, line, steps, button. */
-.w11 .w11-menu-panel a.w11-waitlist{color:var(--semantic-text-on-blue);justify-self:start}
-/* The next step's dot (Beta) slowly blinks on and off while the menu is open, like a light on a control panel
-   about to come on. Motion only for people who haven't asked for less. */
+/* ---------- Products page ---------- */
+/* Two answers side by side (kit cards), then the beta band. */
+.prod-two{align-items:stretch;margin-bottom:var(--space-5)}
+.prod-two h3{font-size:var(--font-size-h3);margin:0 0 var(--space-3)}
+.w11 .prod-two p{font-size:18px;max-width:46ch;margin:0}
+.w11 .prod-two .prod-to{font-size:var(--font-size-small,14px);color:var(--semantic-text-muted);margin:0 0 var(--space-2)}
+.w11 .prod-beta .w11-status{margin-top:var(--space-6);font-size:var(--font-size-body);color:var(--semantic-text-on-blue)}
+.w11 .prod-beta .w11-status li{color:var(--semantic-text-on-blue);font-size:inherit}
+.w11 .prod-beta .w11-status li::before{background:transparent;box-shadow:inset 0 0 0 1.5px var(--semantic-text-on-blue)}
+.w11 .prod-beta .w11-status li.on::before,.w11-js .w11-reveal .prod-beta .w11-status li.on::before{background:var(--color-neutral-paper)}
+/* Who sets it up: one line under the example, set off by the kit's rule. */
+.w11 .prod-setup{max-width:none;margin:var(--space-10) 0 0;padding-top:var(--space-6);border-top:1px solid var(--semantic-border-default);text-wrap:pretty}
+/* The next step's dot (Beta) comes on and off twice, then rests. Motion only for people who haven't asked for less. */
 @media screen and (prefers-reduced-motion:no-preference){
-  .w11-menu[open] .w11-menu-panel .w11-status li.on + li::before{animation:w11-next-dot 2.4s var(--motion-ease) infinite}
+  .w11-js .w11-reveal.is-in .prod-beta .w11-status li.on + li::before{animation:w11-next-dot 2.4s var(--motion-ease) 2}
 }
-@keyframes w11-next-dot{0%,55%,100%{background:var(--dot-off)}70%,85%{background:var(--dot-on)}}
+@keyframes w11-next-dot{0%,55%,100%{background:transparent}70%,85%{background:var(--color-neutral-paper)}}

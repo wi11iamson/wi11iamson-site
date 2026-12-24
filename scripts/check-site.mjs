@@ -1,12 +1,12 @@
 // Checks the built site: every internal link, image and stylesheet resolves, every #anchor exists,
 // and each page has a language, a title, a description and exactly one h1; the home hero is
-// pinned wording (scripts/hero-copy.mjs), and so is the Products menu line
-// (scripts/products-line.mjs), and the menu has one waitlist email button (scripts/waitlist.mjs).
+// pinned wording (scripts/hero-copy.mjs), and so is the products line
+// (scripts/products-page.mjs), and the beta section has one waitlist email button (scripts/waitlist.mjs).
 // Usage: node scripts/check-site.mjs _site   (exit 1 on any failure)
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, dirname, resolve, relative } from "node:path";
 import { checkHero } from "./hero-copy.mjs";
-import { checkProductsLine, checkMenuLabelDot } from "./products-line.mjs";
+import { checkProductsLine, checkProductsLink, checkBetaLabelDot, checkPlainPage, checkPinnedWords } from "./products-page.mjs";
 import { checkWaitlist } from "./waitlist.mjs";
 
 const root = resolve(process.argv[2] || "_site");
@@ -53,7 +53,8 @@ const homeFile = join(root, "index.html"), llmsFile = join(root, "llms.txt");
 if (existsSync(homeFile)) fails.push(...checkHero(readFileSync(homeFile, "utf8"), existsSync(llmsFile) ? readFileSync(llmsFile, "utf8") : undefined));
 else fails.push("no home page (index.html)");
 fails.push(...checkProductsLine(pages.map((p) => [relative(root, p), readFileSync(p, "utf8")]), existsSync(llmsFile) ? readFileSync(llmsFile, "utf8") : undefined));
-{ const css = join(root, "assets", "site.css"); fails.push(...checkMenuLabelDot(existsSync(css) ? readFileSync(css, "utf8") : "", existsSync(homeFile) ? readFileSync(homeFile, "utf8") : undefined)); }
+fails.push(...checkProductsLink(pages.map((p) => [relative(root, p), readFileSync(p, "utf8")])));
+{ const f = join(root, "products", "index.html"), h = existsSync(f) ? readFileSync(f, "utf8") : ""; fails.push(...checkBetaLabelDot(h), ...checkPlainPage(h), ...checkPinnedWords(h)); }
 
 const site = JSON.parse(readFileSync(new URL("../src/_data/site.json", import.meta.url)));
 fails.push(...checkWaitlist(pages.map((p) => [relative(root, p), readFileSync(p, "utf8")]), { email: site.contactEmail, product: site.waitlistProduct, llms: existsSync(llmsFile) ? readFileSync(llmsFile, "utf8") : undefined }));

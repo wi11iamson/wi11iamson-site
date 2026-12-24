@@ -1,4 +1,5 @@
 [
+  { "title": "Products", "url": "/products/" },
   { "title": "Advisory", "url": "/advisory/" },
   { "title": "Workshops", "url": "/workshops/" },
   { "title": "About", "url": "/about/" }
