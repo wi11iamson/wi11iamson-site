@@ -20,10 +20,11 @@ export function checkText(name, s) {
   return s.split("\n").flatMap((line, i) => (QUOTES.some((q) => q.test(line)) ? [`${name}:${i + 1}: quotes someone`] : []));
 }
 // A page's own copy may quote people. Its comments may not.
-const comments = (s) => s.replace(/\{#[\s\S]*?#\}|<!--[\s\S]*?-->|[^\n]/g, (m) => (m.length > 1 ? m : ""));
+const comments = (s) => [...s.matchAll(/\{#[\s\S]*?#\}|<!--[\s\S]*?-->/g)].map((m) => m[0]).join("\n");
 export function checkFile(name, s) {
   const fails = NOTE_FILES.test(name) ? [`${name}: a working-notes file; keep it in the private repo`] : [];
-  return fails.concat(checkText(name, /^src\/.*\.njk$/.test(name) ? comments(s) : s));
+  const page = /^src\/.*\.njk$/.test(name);
+  return fails.concat(checkText(page ? `${name}, comment line` : name, page ? comments(s) : s));
 }
 
 const git = (...a) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 1 << 26 });
